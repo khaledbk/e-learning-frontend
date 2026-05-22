@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="canvas" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f766e" />
+      <stop offset="1" stop-color="#0f172a" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#fff7ed" />
+  <path
+    d="M18 18h20c6.627 0 12 5.373 12 12v16H30c-6.627 0-12-5.373-12-12V18Z"
+    fill="url(#canvas)"
+  />
+  <path
+    d="M18 18h18c4.418 0 8 3.582 8 8v6H26c-4.418 0-8-3.582-8-8V18Z"
+    fill="#f8fafc"
+    opacity="0.92"
+  />
+  <path
+    d="M24 23h14"
+    stroke="#0f766e"
+    stroke-linecap="round"
+    stroke-width="3"
+  />
+  <path
+    d="M24 29h10"
+    stroke="#0f766e"
+    stroke-linecap="round"
+    stroke-width="3"
+  />
+</svg>

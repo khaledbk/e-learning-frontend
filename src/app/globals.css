@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light;
+  --surface: #fffdf8;
+  --surface-strong: #fff7ed;
+  --canvas: #f8fafc;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: rgba(15, 23, 42, 0.08);
+  --accent: #0f766e;
+  --accent-strong: #155e75;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  padding: 0;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(251, 191, 36, 0.18), transparent 24rem),
+    linear-gradient(180deg, var(--surface) 0%, var(--canvas) 55%, #ffffff 100%);
+  color: var(--ink);
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+main {
+  min-height: calc(100vh - 77px);
+}
