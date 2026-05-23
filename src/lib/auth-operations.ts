@@ -5,6 +5,12 @@ export const REGISTER_PARENT_MUTATION = gql`
     registerParent(input: $input) {
       isAuthenticated
       studentCount
+      students {
+        studentId
+        name
+        dob
+        grade
+      }
       parent {
         parentId
         email
@@ -22,6 +28,12 @@ export const LOGIN_PARENT_MUTATION = gql`
     loginParent(input: $input) {
       isAuthenticated
       studentCount
+      students {
+        studentId
+        name
+        dob
+        grade
+      }
       parent {
         parentId
         email
@@ -39,6 +51,12 @@ export const CURRENT_PARENT_SESSION_QUERY = gql`
     currentParentSession {
       isAuthenticated
       studentCount
+      students {
+        studentId
+        name
+        dob
+        grade
+      }
       parent {
         parentId
         email

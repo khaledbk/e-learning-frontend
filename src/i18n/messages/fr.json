@@ -35,7 +35,7 @@
     "studentsHint": "Ajoutez au moins un élève avant de créer le compte parent.",
     "studentCountSummary": "{count, plural, one {# élève} other {# élèves}}",
     "studentName": "Nom de l'élève {index}",
-    "ageGrade": "Niveau scolaire",
+    "studentGrade": "Niveau scolaire",
     "acceptTerms": "J'accepte les conditions",
     "submit": "Créer le compte",
     "submitting": "Création du compte...",

@@ -35,7 +35,7 @@
     "studentsHint": "Capture at least one learner before creating the parent account.",
     "studentCountSummary": "{count, plural, one {# student} other {# students}}",
     "studentName": "Student name {index}",
-    "ageGrade": "School grade",
+    "studentGrade": "School grade",
     "acceptTerms": "I accept the terms",
     "submit": "Create account",
     "submitting": "Creating account...",

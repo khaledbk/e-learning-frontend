@@ -3,14 +3,12 @@
 import type { StudentSignupInput } from "@e-learning/types";
 import { getTranslator, type AppLang } from "@/i18n";
 
+type EditableStudentField = "name" | "grade";
+
 interface StudentEntryListProps {
   lang: AppLang;
   students: StudentSignupInput[];
-  onChange: (
-    index: number,
-    field: keyof StudentSignupInput,
-    value: string,
-  ) => void;
+  onChange: (index: number, field: EditableStudentField, value: string) => void;
 }
 
 export default function StudentEntryList({
@@ -44,12 +42,12 @@ export default function StudentEntryList({
           </label>
 
           <label className="flex flex-col gap-1.5 font-body text-[13px] font-semibold text-slate-700">
-            {t("SignupForm.ageGrade")}
+            {t("SignupForm.studentGrade")}
             <select
-              aria-label={t("SignupForm.ageGrade")}
-              value={student.ageGrade}
+              aria-label={t("SignupForm.studentGrade")}
+              value={student.grade}
               onChange={(event) =>
-                onChange(index, "ageGrade", event.target.value)
+                onChange(index, "grade", event.target.value)
               }
               className="h-[42px] rounded-[18px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100"
             >

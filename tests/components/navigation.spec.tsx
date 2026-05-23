@@ -51,6 +51,14 @@ describe("Navigation", () => {
           session: {
             isAuthenticated: true,
             studentCount: 1,
+            students: [
+              {
+                studentId: "student-123",
+                name: "Camille",
+                dob: new Date("2016-09-01"),
+                grade: 4,
+              },
+            ],
             parent: {
               parentId: parentId("parent-123"),
               email: email("parent@example.com"),

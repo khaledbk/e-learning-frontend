@@ -21,6 +21,7 @@ type SignupErrors = Partial<Record<string, string>>;
 
 const regionOptions = Object.values(Region);
 const languageOptions = Object.values(LanguagePreference);
+type EditableStudentField = "name" | "grade";
 
 export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
   const t = getTranslator(lang);
@@ -37,7 +38,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
   });
   const [studentCount, setStudentCount] = useState(1);
   const [students, setStudents] = useState<StudentSignupInput[]>([
-    { name: "", ageGrade: 1 },
+    { name: "", grade: 1 },
   ]);
   const [errors, setErrors] = useState<SignupErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,23 +64,19 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
         ...current,
         ...Array.from({ length: normalized - current.length }, () => ({
           name: "",
-          ageGrade: 1,
+          grade: 1,
         })),
       ];
     });
   }
 
-  function updateStudent(
-    index: number,
-    field: keyof StudentSignupInput,
-    value: string,
-  ) {
+  function updateStudent(index: number, field: EditableStudentField, value: string) {
     setStudents((current) =>
       current.map((student, currentIndex) =>
         currentIndex === index
           ? {
               ...student,
-              [field]: field === "ageGrade" ? Number(value || 0) : value,
+              [field]: field === "grade" ? Number(value || 0) : value,
             }
           : student,
       ),
@@ -117,8 +114,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
 
     if (
       students.some(
-        (student) =>
-          !student.name.trim() || student.ageGrade < 1 || student.ageGrade > 6,
+        (student) => !student.name.trim() || student.grade < 1 || student.grade > 6,
       )
     ) {
       nextErrors.students = t("Validation.studentsInvalid");
@@ -153,7 +149,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
         languagePreference: formState.languagePreference,
         students: students.map((student) => ({
           name: student.name.trim(),
-          ageGrade: student.ageGrade,
+          grade: student.grade,
         })),
         acceptTerms: formState.acceptTerms,
       });
