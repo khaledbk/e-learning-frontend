@@ -10,7 +10,8 @@ export default function LoginPage() {
   const router = useRouter();
   const params = useParams<{ lang?: string }>();
   const { loginParent } = useAuth();
-  const lang = isAppLang(params?.lang ?? "") ? params.lang : defaultAppLang;
+  const requestedLang = params?.lang ?? "";
+  const lang = isAppLang(requestedLang) ? requestedLang : defaultAppLang;
 
   return (
     <LoginForm
