@@ -1,28 +1,27 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import LoginForm from "@/app/[lang]/(auth)/login/components/LoginForm";
 
 describe("LoginForm", () => {
-  it("submits the expected payload", async () => {
+  it("submits the expected payload with French translations and no parent badge", async () => {
     const onSubmit = jest.fn<Promise<void>, [unknown]>().mockResolvedValue();
 
-    render(
-      <LoginForm
-        lang="en"
-        onSubmit={onSubmit}
-      />
-    );
+    render(<LoginForm lang="fr" onSubmit={onSubmit} />);
 
-    fireEvent.change(screen.getByLabelText(/email/i), {
-      target: { value: "login@example.com" }
-    });
-    fireEvent.change(screen.getByLabelText(/password/i), {
-      target: { value: "Password123" }
-    });
-    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    expect(screen.queryByText(/espace parent/i)).not.toBeInTheDocument();
 
-    expect(onSubmit).toHaveBeenCalledWith({
-      email: "login@example.com",
-      password: "Password123"
+    fireEvent.change(screen.getByLabelText(/courriel/i), {
+      target: { value: "login@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/^mot de passe$/i), {
+      target: { value: "Password123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /se connecter/i }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({
+        email: "login@example.com",
+        password: "Password123",
+      });
     });
   });
 });

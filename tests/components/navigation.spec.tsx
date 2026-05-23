@@ -1,18 +1,16 @@
 import { render, screen } from "@testing-library/react";
-import { AuthContext, type AuthContextValue } from "@/components/auth/AuthProvider";
-import Navigation from "@/components/Navigation";
 import {
-  LanguagePreference,
-  Region,
-  email,
-  parentId
-} from "@e-learning/types";
+  AuthContext,
+  type AuthContextValue,
+} from "@/components/auth/AuthProvider";
+import Navigation from "@/components/Navigation";
+import { LanguagePreference, Region, email, parentId } from "@e-learning/types";
 
 jest.mock("next/navigation", () => ({
   usePathname: () => "/fr/signup",
   useRouter: () => ({
-    push: jest.fn()
-  })
+    push: jest.fn(),
+  }),
 }));
 
 const unauthenticatedContext: AuthContextValue = {
@@ -20,7 +18,7 @@ const unauthenticatedContext: AuthContextValue = {
   status: "ready",
   registerParent: jest.fn(),
   loginParent: jest.fn(),
-  logoutParent: jest.fn()
+  logoutParent: jest.fn(),
 };
 
 describe("Navigation", () => {
@@ -28,7 +26,7 @@ describe("Navigation", () => {
     render(
       <AuthContext.Provider value={unauthenticatedContext}>
         <Navigation />
-      </AuthContext.Provider>
+      </AuthContext.Provider>,
     );
     expect(screen.getByText("E-Learning")).toBeInTheDocument();
   });
@@ -37,10 +35,12 @@ describe("Navigation", () => {
     render(
       <AuthContext.Provider value={unauthenticatedContext}>
         <Navigation />
-      </AuthContext.Provider>
+      </AuthContext.Provider>,
     );
 
-    expect(screen.getByRole("link", { name: /login/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /connexion/i }),
+    ).toBeInTheDocument();
   });
 
   it("renders the parent name when authenticated", () => {
@@ -57,13 +57,13 @@ describe("Navigation", () => {
               firstName: "Ariane",
               lastName: "Tremblay",
               region: Region.QC,
-              languagePreference: LanguagePreference.FR
-            }
-          }
+              languagePreference: LanguagePreference.FR,
+            },
+          },
         }}
       >
         <Navigation />
-      </AuthContext.Provider>
+      </AuthContext.Provider>,
     );
 
     expect(screen.getByRole("button", { name: /ariane/i })).toBeInTheDocument();

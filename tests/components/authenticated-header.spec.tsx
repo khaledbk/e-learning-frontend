@@ -6,23 +6,19 @@ describe("AuthenticatedHeader", () => {
     const onLogout = jest.fn<Promise<void>, []>().mockResolvedValue();
 
     render(
-      <AuthenticatedHeader
-        lang="fr"
-        firstName="Ariane"
-        onLogout={onLogout}
-      />
+      <AuthenticatedHeader lang="fr" firstName="Ariane" onLogout={onLogout} />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /ariane/i }));
 
     expect(
-      screen.getByRole("menuitem", { name: /learning/i })
+      screen.getByRole("menuitem", { name: /apprentissage/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("menuitem", { name: /account/i })
+      screen.getByRole("menuitem", { name: /compte/i }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("menuitem", { name: /logout/i }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /déconnexion/i }));
     expect(onLogout).toHaveBeenCalled();
   });
 });

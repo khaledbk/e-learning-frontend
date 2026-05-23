@@ -1,0 +1,86 @@
+{
+  "AuthShell": {
+    "eyebrow": "Parent onboarding",
+    "title": "Build a learning home that remembers your family.",
+    "subtitle": "Quebec-ready onboarding, FR/EN preferences, and a protected parent shell without losing the session after refresh.",
+    "regionHighlight": "Quebec-first onboarding with FR/EN preferences",
+    "studentHighlight": "At least one student captured during signup",
+    "sessionHighlight": "Signup or login drops parents directly into the protected shell"
+  },
+  "LoginForm": {
+    "eyebrow": "Parent login",
+    "title": "Welcome back",
+    "subtitle": "Sign in to continue your family's learning flow without losing your setup.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "submitError": "Unable to sign in."
+  },
+  "SignupForm": {
+    "eyebrow": "Create a parent account",
+    "title": "Create your account",
+    "subtitle": "Prepare your family's learning path in a single screen.",
+    "email": "Email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "region": "Region",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "languagePreference": "Language preference",
+    "languageOptionFr": "FR",
+    "languageOptionEn": "EN",
+    "numberOfStudents": "Number of students",
+    "studentsHeading": "Students to include",
+    "studentsHint": "Capture at least one learner before creating the parent account.",
+    "studentCountSummary": "{count, plural, one {# student} other {# students}}",
+    "studentName": "Student name {index}",
+    "ageGrade": "Age grade",
+    "acceptTerms": "I accept the terms",
+    "submit": "Create account",
+    "submitting": "Creating account...",
+    "submitError": "Unable to create account."
+  },
+  "Validation": {
+    "invalidEmail": "Please enter a valid email.",
+    "firstNameRequired": "First name is required.",
+    "lastNameRequired": "Last name is required.",
+    "passwordTooShort": "Password must be at least 8 characters.",
+    "passwordMismatch": "Passwords must match.",
+    "studentsRequired": "At least one student is required.",
+    "studentsInvalid": "Each student needs a name and age grade.",
+    "acceptTermsRequired": "You must accept the terms."
+  },
+  "Navigation": {
+    "productName": "E-Learning",
+    "productSubtitle": "Quebec parent onboarding",
+    "signup": "Signup",
+    "login": "Login",
+    "sessionLoading": "Restoring your session...",
+    "learning": "Learning",
+    "account": "Account",
+    "logout": "Logout"
+  },
+  "ProtectedShell": {
+    "sessionLoading": "Restoring your session...",
+    "redirecting": "Redirecting to login..."
+  },
+  "LearningPage": {
+    "overline": "Learning",
+    "title": "Your authenticated shell is ready.",
+    "subtitle": "Session restore, header menu, and the first protected learning route now move as one slice.",
+    "sessionBadge": "Session restored",
+    "sessionTitle": "Continue where your family left off",
+    "sessionBody": "Refresh-safe session state hydrates the learning shell and keeps the parent menu in sync across routes.",
+    "handoffBadge": "Next sprint handoff",
+    "handoffTitle": "Exam generation can plug into this shell next.",
+    "handoffBody": "The onboarding contract, protected layout, and account shell are ready for the next vertical slice."
+  },
+  "AccountPage": {
+    "overline": "Account",
+    "title": "Parent account overview",
+    "subtitle": "This placeholder route proves the authenticated header menu can navigate beyond the learning page.",
+    "badge": "Protected route",
+    "body": "Account settings, student management, and subscription details can layer onto this route group without changing the auth shell."
+  }
+}

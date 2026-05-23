@@ -1,20 +1,18 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import { LanguagePreference, Region, email, parentId } from "@e-learning/types";
 import {
-  LanguagePreference,
-  Region,
-  email,
-  parentId
-} from "@e-learning/types";
-import { AuthContext, type AuthContextValue } from "@/components/auth/AuthProvider";
+  AuthContext,
+  type AuthContextValue,
+} from "@/components/auth/AuthProvider";
 import { ProtectedShell } from "@/components/auth/ProtectedShell";
 
 const replace = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
-    replace
+    replace,
   }),
-  usePathname: () => "/fr/learning"
+  usePathname: () => "/fr/learning",
 }));
 
 const authenticatedValue: AuthContextValue = {
@@ -27,13 +25,13 @@ const authenticatedValue: AuthContextValue = {
       firstName: "Ariane",
       lastName: "Tremblay",
       region: Region.QC,
-      languagePreference: LanguagePreference.FR
-    }
+      languagePreference: LanguagePreference.FR,
+    },
   },
   status: "ready",
   registerParent: jest.fn(),
   loginParent: jest.fn(),
-  logoutParent: jest.fn()
+  logoutParent: jest.fn(),
 };
 
 function renderWithAuth(value: AuthContextValue) {
@@ -42,7 +40,7 @@ function renderWithAuth(value: AuthContextValue) {
       <ProtectedShell lang="fr">
         <div>Protected learning page</div>
       </ProtectedShell>
-    </AuthContext.Provider>
+    </AuthContext.Provider>,
   );
 }
 
@@ -55,20 +53,24 @@ describe("ProtectedShell", () => {
     renderWithAuth({
       ...authenticatedValue,
       session: null,
-      status: "loading"
+      status: "loading",
     });
 
-    expect(screen.getByText(/restoring your session/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/restauration de votre session/i),
+    ).toBeInTheDocument();
   });
 
   it("redirects anonymous visitors to login", async () => {
     renderWithAuth({
       ...authenticatedValue,
       session: null,
-      status: "ready"
+      status: "ready",
     });
 
-    expect(screen.getByText(/redirecting to login/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/redirection vers la connexion/i),
+    ).toBeInTheDocument();
 
     await waitFor(() => {
       expect(replace).toHaveBeenCalledWith("/fr/login");

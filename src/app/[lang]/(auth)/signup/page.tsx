@@ -4,13 +4,9 @@ import { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import SignupForm from "@/app/[lang]/(auth)/signup/components/SignupForm";
 import { useAuth } from "@/components/auth/AuthProvider";
-import type { AppLang } from "@/lib/locales";
+import type { AppLang } from "@/i18n";
 
-export default function SignupPage({
-  params
-}: {
-  params: { lang: AppLang };
-}) {
+export default function SignupPage({ params }: { params: { lang: AppLang } }) {
   const router = useRouter();
   const { registerParent } = useAuth();
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { AppLang } from "@/lib/locales";
+import { getTranslator, type AppLang } from "@/i18n";
 
 interface AuthenticatedHeaderProps {
   lang: AppLang;
@@ -13,8 +13,9 @@ interface AuthenticatedHeaderProps {
 export function AuthenticatedHeader({
   lang,
   firstName,
-  onLogout
+  onLogout,
 }: AuthenticatedHeaderProps) {
+  const t = getTranslator(lang);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -35,9 +36,9 @@ export function AuthenticatedHeader({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((value) => !value)}
-        className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/85 px-4 py-2 font-body text-sm font-semibold text-slate-900 shadow-card-md transition hover:-translate-y-px hover:shadow-card-lg"
+        className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/90 px-4 py-2 font-body text-sm font-semibold text-slate-900 shadow-card-md transition hover:-translate-y-px hover:shadow-card-lg"
       >
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 font-heading text-xs font-bold text-white">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 font-heading text-xs font-bold text-white">
           {firstName.slice(0, 1).toUpperCase()}
         </span>
         <span>{firstName}</span>
@@ -53,14 +54,14 @@ export function AuthenticatedHeader({
             role="menuitem"
             className="block rounded-xl px-3 py-2 font-body text-sm text-slate-700 transition hover:bg-slate-100"
           >
-            Learning
+            {t("Navigation.learning")}
           </Link>
           <Link
             href={`/${lang}/account`}
             role="menuitem"
             className="block rounded-xl px-3 py-2 font-body text-sm text-slate-700 transition hover:bg-slate-100"
           >
-            Account
+            {t("Navigation.account")}
           </Link>
           <button
             type="button"
@@ -71,7 +72,7 @@ export function AuthenticatedHeader({
             }}
             className="mt-1 block w-full rounded-xl px-3 py-2 text-left font-body text-sm font-semibold text-red-600 transition hover:bg-red-50"
           >
-            Logout
+            {t("Navigation.logout")}
           </button>
         </div>
       ) : null}

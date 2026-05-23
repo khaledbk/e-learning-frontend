@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { ProtectedShell } from "@/components/auth/ProtectedShell";
-import type { AppLang } from "@/lib/locales";
+import type { AppLang } from "@/i18n";
 
 export default function LearningLayout({
   children,
-  params
+  params,
 }: {
   children: ReactNode;
   params: { lang: AppLang };

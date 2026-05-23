@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
-import type { AppLang } from "@/lib/locales";
-import { authCopy } from "@/lib/locales";
+import { getTranslator, type AppLang } from "@/i18n";
 
 interface ProtectedShellProps {
   lang: AppLang;
@@ -15,6 +14,7 @@ interface ProtectedShellProps {
 export function ProtectedShell({ lang, children }: ProtectedShellProps) {
   const router = useRouter();
   const { session, status } = useAuth();
+  const t = getTranslator(lang);
 
   useEffect(() => {
     if (status === "ready" && !session) {
@@ -26,7 +26,7 @@ export function ProtectedShell({ lang, children }: ProtectedShellProps) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-5xl items-center justify-center px-6">
         <p className="font-body text-lg text-slate-600">
-          {authCopy[lang].sessionLoading}
+          {t("ProtectedShell.sessionLoading")}
         </p>
       </div>
     );
@@ -36,7 +36,7 @@ export function ProtectedShell({ lang, children }: ProtectedShellProps) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-5xl items-center justify-center px-6">
         <p className="font-body text-lg text-slate-600">
-          {authCopy[lang].redirecting}
+          {t("ProtectedShell.redirecting")}
         </p>
       </div>
     );

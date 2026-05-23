@@ -1,40 +1,41 @@
 import type { ReactNode } from "react";
-import { Badge } from "@/design-system";
-import { authCopy, type AppLang } from "@/lib/locales";
+import { getTranslator, type AppLang } from "@/i18n";
 
 export default function AuthLayout({
   children,
-  params
+  params,
 }: {
   children: ReactNode;
   params: { lang: AppLang };
 }) {
-  const copy = authCopy[params.lang];
+  const t = getTranslator(params.lang);
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl px-4 py-10 sm:px-6 lg:min-h-[calc(100vh-88px)] lg:items-center">
-      <div className="grid w-full overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-card-xl lg:grid-cols-[0.95fr_1.05fr]">
-        <aside className="relative hidden overflow-hidden bg-[linear-gradient(135deg,#3730A3_0%,#4F46E5_42%,#6366F1_72%,#818CF8_100%)] px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.18),transparent_40%)]" />
-          <div className="relative z-10 space-y-4">
-            <Badge label={copy.headerKicker} variant="accent" />
-            <h1 className="max-w-md font-heading text-5xl font-semibold tracking-tight">
-              Build a learning home that remembers your family.
+    <section className="mx-auto flex w-full max-w-6xl px-4 py-6 sm:px-6 lg:min-h-[calc(100vh-88px)] lg:items-center">
+      <div className="grid w-full overflow-hidden rounded-[32px] border border-stone-200/80 bg-[rgba(255,253,248,0.92)] shadow-card-xl lg:min-h-[620px] lg:grid-cols-[0.94fr_1.06fr]">
+        <aside className="relative hidden overflow-hidden border-r border-white/15 bg-[linear-gradient(160deg,#0F766E_0%,#0F8A7C_54%,#155E75_100%)] px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.18),transparent_42%)]" />
+          <div className="absolute -left-16 bottom-10 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative z-10 space-y-5">
+            <p className="font-body text-[11px] font-semibold uppercase tracking-[0.24em] text-white/72">
+              {t("AuthShell.eyebrow")}
+            </p>
+            <h1 className="max-w-md font-heading text-[clamp(2.45rem,3vw,3.85rem)] font-semibold leading-[0.94] tracking-[-0.04em]">
+              {t("AuthShell.title")}
             </h1>
-            <p className="max-w-md font-body text-lg text-indigo-50/92">
-              Region-aware, bilingual, and ready for the first protected parent
-              experience.
+            <p className="max-w-md font-body text-[1.02rem] leading-7 text-white/84">
+              {t("AuthShell.subtitle")}
             </p>
           </div>
           <div className="relative z-10 grid gap-3">
             {[
-              "Quebec-first onboarding with FR/EN preferences",
-              "At least one student captured during signup",
-              "Authenticated shell after signup or login"
+              t("AuthShell.regionHighlight"),
+              t("AuthShell.studentHighlight"),
+              t("AuthShell.sessionHighlight"),
             ].map((item) => (
               <div
                 key={item}
-                className="rounded-2xl border border-white/20 bg-white/10 px-4 py-4 font-body text-sm text-white/92 backdrop-blur-sm"
+                className="rounded-[22px] border border-white/18 bg-white/10 px-4 py-4 font-body text-sm leading-6 text-white/92 backdrop-blur-sm"
               >
                 {item}
               </div>
@@ -42,8 +43,8 @@ export default function AuthLayout({
           </div>
         </aside>
 
-        <div className="bg-white px-4 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
-          {children}
+        <div className="bg-white/88 px-5 py-6 sm:px-8 sm:py-8 lg:flex lg:items-center lg:px-10 lg:py-8">
+          <div className="mx-auto w-full max-w-[34rem]">{children}</div>
         </div>
       </div>
     </section>

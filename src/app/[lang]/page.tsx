@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import type { AppLang } from "@/lib/locales";
+import type { AppLang } from "@/i18n";
 
 export default function LangIndexPage({
-  params
+  params,
 }: {
   params: { lang: AppLang };
 }) {

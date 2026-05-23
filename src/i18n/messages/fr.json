@@ -1,0 +1,86 @@
+{
+  "AuthShell": {
+    "eyebrow": "Parcours parent",
+    "title": "Construisez un espace d'apprentissage qui retient le rythme de votre famille.",
+    "subtitle": "Parcours Quebec FR/EN, compte parent protégé, et reprise de session sans friction après actualisation.",
+    "regionHighlight": "Onboarding Quebec avec préférences FR/EN",
+    "studentHighlight": "Au moins un élève saisi dès l'inscription",
+    "sessionHighlight": "Inscription ou connexion, puis accès immédiat à l'espace protégé"
+  },
+  "LoginForm": {
+    "eyebrow": "Connexion parent",
+    "title": "Bon retour",
+    "subtitle": "Connectez-vous pour reprendre le parcours de votre famille sans perdre votre configuration.",
+    "email": "Courriel",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion...",
+    "submitError": "Impossible de vous connecter."
+  },
+  "SignupForm": {
+    "eyebrow": "Créer un compte parent",
+    "title": "Créer votre compte",
+    "subtitle": "Préparez le parcours d'apprentissage de votre famille sur un seul écran.",
+    "email": "Courriel",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "region": "Région",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "languagePreference": "Langue préférée",
+    "languageOptionFr": "FR",
+    "languageOptionEn": "EN",
+    "numberOfStudents": "Nombre d'élèves",
+    "studentsHeading": "Élèves à ajouter",
+    "studentsHint": "Ajoutez au moins un élève avant de créer le compte parent.",
+    "studentCountSummary": "{count, plural, one {# élève} other {# élèves}}",
+    "studentName": "Nom de l'élève {index}",
+    "ageGrade": "Niveau scolaire",
+    "acceptTerms": "J'accepte les conditions",
+    "submit": "Créer le compte",
+    "submitting": "Création du compte...",
+    "submitError": "Impossible de créer le compte."
+  },
+  "Validation": {
+    "invalidEmail": "Veuillez entrer un courriel valide.",
+    "firstNameRequired": "Le prénom est requis.",
+    "lastNameRequired": "Le nom est requis.",
+    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "passwordMismatch": "Les mots de passe doivent correspondre.",
+    "studentsRequired": "Au moins un élève est requis.",
+    "studentsInvalid": "Chaque élève doit avoir un nom et un niveau scolaire valide.",
+    "acceptTermsRequired": "Vous devez accepter les conditions."
+  },
+  "Navigation": {
+    "productName": "E-Learning",
+    "productSubtitle": "Onboarding parent Quebec",
+    "signup": "Inscription",
+    "login": "Connexion",
+    "sessionLoading": "Restauration de votre session...",
+    "learning": "Apprentissage",
+    "account": "Compte",
+    "logout": "Déconnexion"
+  },
+  "ProtectedShell": {
+    "sessionLoading": "Restauration de votre session...",
+    "redirecting": "Redirection vers la connexion..."
+  },
+  "LearningPage": {
+    "overline": "Apprentissage",
+    "title": "Votre espace authentifié est prêt.",
+    "subtitle": "Restauration de session, menu d'en-tête et première route protégée avancent maintenant comme une seule tranche.",
+    "sessionBadge": "Session restaurée",
+    "sessionTitle": "Reprenez là où votre famille s'est arrêtée",
+    "sessionBody": "L'état de session survit au rafraîchissement et garde le menu parent synchronisé entre les routes.",
+    "handoffBadge": "Passation du prochain sprint",
+    "handoffTitle": "La génération d'examens peut se brancher ici ensuite.",
+    "handoffBody": "Le contrat d'onboarding, la disposition protégée et l'espace compte sont prêts pour la prochaine tranche verticale."
+  },
+  "AccountPage": {
+    "overline": "Compte",
+    "title": "Vue d'ensemble du compte parent",
+    "subtitle": "Cette route provisoire valide que le menu d'en-tête peut naviguer au-delà de la page d'apprentissage.",
+    "badge": "Route protégée",
+    "body": "Les réglages du compte, la gestion des élèves et les détails d'abonnement peuvent se greffer ici sans changer la coque d'authentification."
+  }
+}

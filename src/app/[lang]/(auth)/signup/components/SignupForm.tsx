@@ -5,13 +5,12 @@ import {
   Region,
   email,
   type CreateParentAccountInput,
-  type StudentSignupInput
+  type StudentSignupInput,
 } from "@e-learning/types";
-import { useMemo, useState, type ReactNode } from "react";
-import { Badge, SectionHeader } from "@/design-system";
-import { authCopy, type AppLang } from "@/lib/locales";
-import StudentCountField from "./StudentCountField";
-import StudentEntryList from "./StudentEntryList";
+import { useState, type ReactNode } from "react";
+import { getTranslator, type AppLang } from "@/i18n";
+import StudentCountField from "@/app/[lang]/(auth)/signup/components/StudentCountField";
+import StudentEntryList from "@/app/[lang]/(auth)/signup/components/StudentEntryList";
 
 interface SignupFormProps {
   lang: AppLang;
@@ -24,7 +23,7 @@ const regionOptions = Object.values(Region);
 const languageOptions = Object.values(LanguagePreference);
 
 export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
-  const copy = authCopy[lang];
+  const t = getTranslator(lang);
   const [formState, setFormState] = useState({
     email: "",
     firstName: "",
@@ -34,19 +33,19 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
     region: Region.QC,
     languagePreference:
       lang === "fr" ? LanguagePreference.FR : LanguagePreference.EN,
-    acceptTerms: false
+    acceptTerms: false,
   });
   const [studentCount, setStudentCount] = useState(1);
   const [students, setStudents] = useState<StudentSignupInput[]>([
-    { name: "", ageGrade: 1 }
+    { name: "", ageGrade: 1 },
   ]);
   const [errors, setErrors] = useState<SignupErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const studentSummary = useMemo(
-    () => `${students.length} student${students.length === 1 ? "" : "s"}`,
-    [students.length]
-  );
+  const inputClassName =
+    "h-[42px] rounded-[18px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100";
+  const studentSummary = t("SignupForm.studentCountSummary", {
+    count: students.length,
+  });
 
   function updateStudentCount(nextCount: number) {
     const normalized = Number.isNaN(nextCount) ? 0 : Math.max(0, nextCount);
@@ -64,8 +63,8 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
         ...current,
         ...Array.from({ length: normalized - current.length }, () => ({
           name: "",
-          ageGrade: 1
-        }))
+          ageGrade: 1,
+        })),
       ];
     });
   }
@@ -73,18 +72,17 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
   function updateStudent(
     index: number,
     field: keyof StudentSignupInput,
-    value: string
+    value: string,
   ) {
     setStudents((current) =>
       current.map((student, currentIndex) =>
         currentIndex === index
           ? {
               ...student,
-              [field]:
-                field === "ageGrade" ? Number(value || 0) : value
+              [field]: field === "ageGrade" ? Number(value || 0) : value,
             }
-          : student
-      )
+          : student,
+      ),
     );
   }
 
@@ -94,39 +92,40 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
     try {
       email(formState.email.trim().toLowerCase());
     } catch {
-      nextErrors.email = "Please enter a valid email.";
+      nextErrors.email = t("Validation.invalidEmail");
     }
 
     if (!formState.firstName.trim()) {
-      nextErrors.firstName = "First name is required.";
+      nextErrors.firstName = t("Validation.firstNameRequired");
     }
 
     if (!formState.lastName.trim()) {
-      nextErrors.lastName = "Last name is required.";
+      nextErrors.lastName = t("Validation.lastNameRequired");
     }
 
     if (formState.password.length < 8) {
-      nextErrors.password = "Password must be at least 8 characters.";
+      nextErrors.password = t("Validation.passwordTooShort");
     }
 
     if (formState.password !== formState.confirmPassword) {
-      nextErrors.confirmPassword = "Passwords must match.";
+      nextErrors.confirmPassword = t("Validation.passwordMismatch");
     }
 
     if (students.length < 1) {
-      nextErrors.students = "At least one student is required.";
+      nextErrors.students = t("Validation.studentsRequired");
     }
 
     if (
       students.some(
-        (student) => !student.name.trim() || student.ageGrade < 1 || student.ageGrade > 12
+        (student) =>
+          !student.name.trim() || student.ageGrade < 1 || student.ageGrade > 12,
       )
     ) {
-      nextErrors.students = "Each student needs a name and age grade.";
+      nextErrors.students = t("Validation.studentsInvalid");
     }
 
     if (!formState.acceptTerms) {
-      nextErrors.acceptTerms = "You must accept the terms.";
+      nextErrors.acceptTerms = t("Validation.acceptTermsRequired");
     }
 
     return nextErrors;
@@ -154,15 +153,15 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
         languagePreference: formState.languagePreference,
         students: students.map((student) => ({
           name: student.name.trim(),
-          ageGrade: student.ageGrade
+          ageGrade: student.ageGrade,
         })),
-        acceptTerms: formState.acceptTerms
+        acceptTerms: formState.acceptTerms,
       });
       setErrors({});
     } catch (error) {
       setErrors({
         form:
-          error instanceof Error ? error.message : "Unable to create account."
+          error instanceof Error ? error.message : t("SignupForm.submitError"),
       });
     } finally {
       setIsSubmitting(false);
@@ -170,91 +169,94 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
   }
 
   return (
-    <form className="grid gap-6" onSubmit={handleSubmit}>
-      <div className="space-y-4">
-        <Badge label={studentSummary} variant="primary" />
-        <SectionHeader
-          overline={copy.headerKicker}
-          title={copy.signupTitle}
-          subtitle={copy.signupSubtitle}
-        />
+    <form className="grid gap-3" onSubmit={handleSubmit}>
+      <div className="space-y-1.5">
+        <p className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-teal-700">
+          {t("SignupForm.eyebrow")}
+        </p>
+        <h2 className="font-heading text-[2.05rem] font-semibold leading-[0.96] tracking-[-0.04em] text-slate-900 lg:text-[2.15rem]">
+          {t("SignupForm.title")}
+        </h2>
+        <p className="font-body text-[0.98rem] leading-6 text-slate-600">
+          {t("SignupForm.subtitle")}
+        </p>
       </div>
 
       {errors.form ? (
-        <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-body text-sm text-red-700">
+        <p className="rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 font-body text-sm text-red-700">
           {errors.form}
         </p>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-2 md:grid-cols-2 md:gap-x-3 md:gap-y-2">
         <FormField
-          label={copy.email}
+          label={t("SignupForm.email")}
           error={errors.email}
           input={
             <input
               type="email"
-              aria-label={copy.email}
+              aria-label={t("SignupForm.email")}
               value={formState.email}
               onChange={(event) =>
                 setFormState((current) => ({
                   ...current,
-                  email: event.target.value
+                  email: event.target.value,
                 }))
               }
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              className={inputClassName}
             />
           }
         />
         <FormField
-          label={copy.firstName}
+          label={t("SignupForm.firstName")}
           error={errors.firstName}
           input={
             <input
               type="text"
-              aria-label={copy.firstName}
+              aria-label={t("SignupForm.firstName")}
               value={formState.firstName}
               onChange={(event) =>
                 setFormState((current) => ({
                   ...current,
-                  firstName: event.target.value
+                  firstName: event.target.value,
                 }))
               }
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              className={inputClassName}
             />
           }
         />
         <FormField
-          label={copy.lastName}
+          label={t("SignupForm.lastName")}
           error={errors.lastName}
           input={
             <input
               type="text"
-              aria-label={copy.lastName}
+              aria-label={t("SignupForm.lastName")}
               value={formState.lastName}
               onChange={(event) =>
                 setFormState((current) => ({
                   ...current,
-                  lastName: event.target.value
+                  lastName: event.target.value,
                 }))
               }
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              className={inputClassName}
             />
           }
         />
         <FormField
-          label={copy.region}
+          label={t("SignupForm.region")}
           error={errors.region}
           input={
             <select
-              aria-label={copy.region}
+              aria-label={t("SignupForm.region")}
               value={formState.region}
               onChange={(event) =>
                 setFormState((current) => ({
                   ...current,
-                  region: event.target.value as Region
+                  region: event.target.value as Region,
                 }))
               }
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              className={inputClassName}
             >
               {regionOptions.map((regionOption) => (
                 <option key={regionOption} value={regionOption}>
@@ -265,114 +267,146 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
           }
         />
         <FormField
-          label={copy.password}
+          label={t("SignupForm.password")}
           error={errors.password}
           input={
             <input
               type="password"
-              aria-label={copy.password}
+              aria-label={t("SignupForm.password")}
               value={formState.password}
               onChange={(event) =>
                 setFormState((current) => ({
                   ...current,
-                  password: event.target.value
+                  password: event.target.value,
                 }))
               }
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              className={inputClassName}
             />
           }
         />
         <FormField
-          label={copy.confirmPassword}
+          label={t("SignupForm.confirmPassword")}
           error={errors.confirmPassword}
           input={
             <input
               type="password"
-              aria-label={copy.confirmPassword}
+              aria-label={t("SignupForm.confirmPassword")}
               value={formState.confirmPassword}
               onChange={(event) =>
                 setFormState((current) => ({
                   ...current,
-                  confirmPassword: event.target.value
+                  confirmPassword: event.target.value,
                 }))
               }
-              className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+              className={inputClassName}
             />
           }
         />
       </div>
 
-      <fieldset className="grid gap-3">
-        <legend className="font-body text-sm font-semibold text-slate-700">
-          {copy.languagePreference}
-        </legend>
-        <div className="flex flex-wrap gap-3">
-          {languageOptions.map((languageOption) => (
-            <label
-              key={languageOption}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 font-body text-sm font-semibold transition ${
-                formState.languagePreference === languageOption
-                  ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-200"
-              }`}
-            >
-              <input
-                type="radio"
-                name="languagePreference"
-                value={languageOption}
-                checked={formState.languagePreference === languageOption}
-                onChange={() =>
-                  setFormState((current) => ({
-                    ...current,
-                    languagePreference: languageOption
-                  }))
-                }
-                className="h-4 w-4 accent-indigo-600"
-              />
-              {languageOption}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="grid gap-2 lg:grid-cols-[1fr_10rem] lg:items-start">
+        <fieldset className="grid gap-2 rounded-[22px] border border-stone-200 bg-stone-50/80 p-3">
+          <legend className="font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+            {t("SignupForm.languagePreference")}
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {languageOptions.map((languageOption) => {
+              const label =
+                languageOption === LanguagePreference.FR
+                  ? t("SignupForm.languageOptionFr")
+                  : t("SignupForm.languageOptionEn");
 
-      <div className="grid gap-4">
+              return (
+                <label
+                  key={languageOption}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 font-body text-sm font-semibold transition ${
+                    formState.languagePreference === languageOption
+                      ? "border-teal-200 bg-teal-50 text-teal-700"
+                      : "border-stone-200 bg-white text-slate-700 hover:border-teal-200"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="languagePreference"
+                    value={languageOption}
+                    checked={formState.languagePreference === languageOption}
+                    onChange={() =>
+                      setFormState((current) => ({
+                        ...current,
+                        languagePreference: languageOption,
+                      }))
+                    }
+                    className="h-4 w-4 accent-teal-700"
+                  />
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
         <StudentCountField
           lang={lang}
           value={studentCount}
           onChange={updateStudentCount}
         />
-        <StudentEntryList lang={lang} students={students} onChange={updateStudent} />
+      </div>
+
+      <section className="grid gap-2 rounded-[22px] border border-stone-200 bg-stone-50/80 p-3">
+        <div className="grid gap-1 sm:flex sm:items-start sm:justify-between sm:gap-6">
+          <div className="space-y-0.5">
+            <h3 className="font-heading text-base font-semibold tracking-tight text-slate-900">
+              {t("SignupForm.studentsHeading")}
+            </h3>
+            <p className="font-body text-xs leading-5 text-slate-600">
+              {t("SignupForm.studentsHint")}
+            </p>
+          </div>
+          <p className="font-body text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+            {studentSummary}
+          </p>
+        </div>
+        <StudentEntryList
+          lang={lang}
+          students={students}
+          onChange={updateStudent}
+        />
         {errors.students ? (
           <p className="font-body text-sm text-red-600">{errors.students}</p>
         ) : null}
+      </section>
+
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-4">
+        <div className="space-y-2">
+          <label className="inline-flex items-center gap-3 font-body text-sm text-slate-700">
+            <input
+              type="checkbox"
+              aria-label={t("SignupForm.acceptTerms")}
+              checked={formState.acceptTerms}
+              onChange={(event) =>
+                setFormState((current) => ({
+                  ...current,
+                  acceptTerms: event.target.checked,
+                }))
+              }
+              className="h-4 w-4 rounded border-stone-300 accent-teal-700"
+            />
+            <span>{t("SignupForm.acceptTerms")}</span>
+          </label>
+          {errors.acceptTerms ? (
+            <p className="font-body text-sm text-red-600">
+              {errors.acceptTerms}
+            </p>
+          ) : null}
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="rounded-full bg-teal-700 px-6 py-2.5 font-body text-sm font-semibold text-white shadow-card-lg transition hover:-translate-y-px hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[13rem]"
+        >
+          {isSubmitting ? t("SignupForm.submitting") : t("SignupForm.submit")}
+        </button>
       </div>
-
-      <label className="inline-flex items-center gap-3 font-body text-sm text-slate-700">
-        <input
-          type="checkbox"
-          aria-label={copy.acceptTerms}
-          checked={formState.acceptTerms}
-          onChange={(event) =>
-            setFormState((current) => ({
-              ...current,
-              acceptTerms: event.target.checked
-            }))
-          }
-          className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-        />
-        <span>{copy.acceptTerms}</span>
-      </label>
-      {errors.acceptTerms ? (
-        <p className="font-body text-sm text-red-600">{errors.acceptTerms}</p>
-      ) : null}
-
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="rounded-full bg-indigo-600 px-6 py-3 font-body text-sm font-semibold text-white shadow-card-lg transition hover:-translate-y-px hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isSubmitting ? "Creating..." : copy.createAccount}
-      </button>
     </form>
   );
 }
@@ -380,7 +414,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
 function FormField({
   label,
   error,
-  input
+  input,
 }: {
   label: string;
   error?: string;
@@ -388,7 +422,7 @@ function FormField({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="font-body text-sm font-semibold text-slate-700">
+      <label className="font-body text-[13px] font-semibold text-slate-700">
         {label}
       </label>
       {input}

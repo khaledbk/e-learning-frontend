@@ -1,8 +1,48 @@
-@import "../../../design/styles/globals.css";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --surface: #fffdf8;
+  --surface-strong: #ffffff;
+  --canvas: #f8fafc;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: rgba(15, 23, 42, 0.08);
+  --accent: #0f766e;
+  --accent-strong: #155e75;
+  --accent-soft: #ccfbf1;
+  --accent-border: #99f6e4;
+  --hero-bg: radial-gradient(
+    circle at top left,
+    rgba(251, 191, 36, 0.18),
+    transparent 24rem
+  );
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+  --surface: #0f172a;
+  --surface-strong: #111827;
+  --canvas: #020617;
+  --ink: #f8fafc;
+  --muted: #cbd5e1;
+  --line: rgba(148, 163, 184, 0.16);
+  --accent: #2dd4bf;
+  --accent-strong: #14b8a6;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-border: rgba(45, 212, 191, 0.28);
+  --hero-bg: radial-gradient(
+    circle at top left,
+    rgba(45, 212, 191, 0.16),
+    transparent 26rem
+  );
+}
 
 html,
 body {
@@ -12,7 +52,9 @@ body {
 body {
   background:
     var(--hero-bg),
-    linear-gradient(180deg, var(--bg-surface) 0%, var(--bg) 58%, #ffffff 100%);
+    linear-gradient(180deg, var(--surface) 0%, var(--canvas) 55%, #ffffff 100%);
+  color: var(--ink);
+  font-family: var(--font-body);
 }
 
 a {
