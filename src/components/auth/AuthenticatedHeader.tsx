@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { AppLang } from "@/lib/locales";
+
+interface AuthenticatedHeaderProps {
+  lang: AppLang;
+  firstName: string;
+  onLogout: () => Promise<void> | void;
+}
+
+export function AuthenticatedHeader({
+  lang,
+  firstName,
+  onLogout
+}: AuthenticatedHeaderProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, []);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((value) => !value)}
+        className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/85 px-4 py-2 font-body text-sm font-semibold text-slate-900 shadow-card-md transition hover:-translate-y-px hover:shadow-card-lg"
+      >
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 font-heading text-xs font-bold text-white">
+          {firstName.slice(0, 1).toUpperCase()}
+        </span>
+        <span>{firstName}</span>
+      </button>
+
+      {isOpen ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+0.75rem)] z-20 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-card-xl"
+        >
+          <Link
+            href={`/${lang}/learning`}
+            role="menuitem"
+            className="block rounded-xl px-3 py-2 font-body text-sm text-slate-700 transition hover:bg-slate-100"
+          >
+            Learning
+          </Link>
+          <Link
+            href={`/${lang}/account`}
+            role="menuitem"
+            className="block rounded-xl px-3 py-2 font-body text-sm text-slate-700 transition hover:bg-slate-100"
+          >
+            Account
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setIsOpen(false);
+              void onLogout();
+            }}
+            className="mt-1 block w-full rounded-xl px-3 py-2 text-left font-body text-sm font-semibold text-red-600 transition hover:bg-red-50"
+          >
+            Logout
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

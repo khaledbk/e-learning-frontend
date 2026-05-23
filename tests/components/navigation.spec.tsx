@@ -1,14 +1,71 @@
 import { render, screen } from "@testing-library/react";
+import { AuthContext, type AuthContextValue } from "@/components/auth/AuthProvider";
 import Navigation from "@/components/Navigation";
+import {
+  LanguagePreference,
+  Region,
+  email,
+  parentId
+} from "@e-learning/types";
+
+jest.mock("next/navigation", () => ({
+  usePathname: () => "/fr/signup",
+  useRouter: () => ({
+    push: jest.fn()
+  })
+}));
+
+const unauthenticatedContext: AuthContextValue = {
+  session: null,
+  status: "ready",
+  registerParent: jest.fn(),
+  loginParent: jest.fn(),
+  logoutParent: jest.fn()
+};
 
 describe("Navigation", () => {
   it("renders the application heading", () => {
-    render(<Navigation />);
+    render(
+      <AuthContext.Provider value={unauthenticatedContext}>
+        <Navigation />
+      </AuthContext.Provider>
+    );
     expect(screen.getByText("E-Learning")).toBeInTheDocument();
   });
 
-  it("renders the login action", () => {
-    render(<Navigation />);
-    expect(screen.getByRole("button", { name: /login/i })).toBeInTheDocument();
+  it("renders the public login action when anonymous", () => {
+    render(
+      <AuthContext.Provider value={unauthenticatedContext}>
+        <Navigation />
+      </AuthContext.Provider>
+    );
+
+    expect(screen.getByRole("link", { name: /login/i })).toBeInTheDocument();
+  });
+
+  it("renders the parent name when authenticated", () => {
+    render(
+      <AuthContext.Provider
+        value={{
+          ...unauthenticatedContext,
+          session: {
+            isAuthenticated: true,
+            studentCount: 1,
+            parent: {
+              parentId: parentId("parent-123"),
+              email: email("parent@example.com"),
+              firstName: "Ariane",
+              lastName: "Tremblay",
+              region: Region.QC,
+              languagePreference: LanguagePreference.FR
+            }
+          }
+        }}
+      >
+        <Navigation />
+      </AuthContext.Provider>
+    );
+
+    expect(screen.getByRole("button", { name: /ariane/i })).toBeInTheDocument();
   });
 });

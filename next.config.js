@@ -3,6 +3,9 @@ const webpack = require("webpack");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    externalDir: true
+  },
   transpilePackages: [
     "@expo/html-elements",
     "@gluestack-style/react",
