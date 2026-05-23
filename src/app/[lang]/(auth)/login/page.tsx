@@ -1,22 +1,24 @@
 "use client";
 
 import { startTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import LoginForm from "@/app/[lang]/(auth)/login/components/LoginForm";
 import { useAuth } from "@/components/auth/AuthProvider";
-import type { AppLang } from "@/i18n";
+import { defaultAppLang, isAppLang } from "@/i18n";
 
-export default function LoginPage({ params }: { params: { lang: AppLang } }) {
+export default function LoginPage() {
   const router = useRouter();
+  const params = useParams<{ lang?: string }>();
   const { loginParent } = useAuth();
+  const lang = isAppLang(params?.lang ?? "") ? params.lang : defaultAppLang;
 
   return (
     <LoginForm
-      lang={params.lang}
+      lang={lang}
       onSubmit={async (input) => {
         await loginParent(input);
         startTransition(() => {
-          router.push(`/${params.lang}/learning`);
+          router.push(`/${lang}/learning`);
         });
       }}
     />
