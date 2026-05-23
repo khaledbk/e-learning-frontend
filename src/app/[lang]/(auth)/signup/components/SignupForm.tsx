@@ -118,7 +118,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
     if (
       students.some(
         (student) =>
-          !student.name.trim() || student.ageGrade < 1 || student.ageGrade > 12,
+          !student.name.trim() || student.ageGrade < 1 || student.ageGrade > 6,
       )
     ) {
       nextErrors.students = t("Validation.studentsInvalid");
@@ -304,8 +304,8 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
         />
       </div>
 
-      <div className="grid gap-2 lg:grid-cols-[1fr_10rem] lg:items-start">
-        <fieldset className="grid gap-2 rounded-[22px] border border-stone-200 bg-stone-50/80 p-3">
+      <div className="grid gap-2 md:grid-cols-2 md:items-start">
+        <fieldset className="grid min-w-0 gap-2 rounded-[22px] border border-stone-200 bg-stone-50/80 p-3">
           <legend className="font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
             {t("SignupForm.languagePreference")}
           </legend>

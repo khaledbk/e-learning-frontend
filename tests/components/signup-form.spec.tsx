@@ -2,6 +2,19 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import SignupForm from "@/app/[lang]/(auth)/signup/components/SignupForm";
 
 describe("SignupForm", () => {
+  it("uses a six-grade select for each student entry", () => {
+    const onSubmit = jest.fn<Promise<void>, [unknown]>().mockResolvedValue();
+
+    render(<SignupForm lang="fr" onSubmit={onSubmit} />);
+
+    const gradeField = screen.getByLabelText(
+      /niveau scolaire/i,
+    ) as HTMLSelectElement;
+
+    expect(gradeField.tagName).toBe("SELECT");
+    expect(gradeField.options).toHaveLength(6);
+  });
+
   it("blocks submission when zero students are entered with French field labels", async () => {
     const onSubmit = jest.fn<Promise<void>, [unknown]>().mockResolvedValue();
 

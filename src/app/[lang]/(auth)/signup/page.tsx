@@ -10,7 +10,10 @@ export default function SignupPage() {
   const router = useRouter();
   const params = useParams<{ lang?: string }>();
   const { registerParent } = useAuth();
-  const lang = isAppLang(params?.lang ?? "") ? params.lang : defaultAppLang;
+  const requestedLang = params?.lang ?? "";
+  const lang: AppLang = isAppLang(requestedLang)
+    ? requestedLang
+    : defaultAppLang;
 
   return (
     <SignupForm

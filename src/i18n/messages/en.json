@@ -35,7 +35,7 @@
     "studentsHint": "Capture at least one learner before creating the parent account.",
     "studentCountSummary": "{count, plural, one {# student} other {# students}}",
     "studentName": "Student name {index}",
-    "ageGrade": "Age grade",
+    "ageGrade": "School grade",
     "acceptTerms": "I accept the terms",
     "submit": "Create account",
     "submitting": "Creating account...",
@@ -48,7 +48,7 @@
     "passwordTooShort": "Password must be at least 8 characters.",
     "passwordMismatch": "Passwords must match.",
     "studentsRequired": "At least one student is required.",
-    "studentsInvalid": "Each student needs a name and age grade.",
+    "studentsInvalid": "Each student needs a name and a school grade from 1 to 6.",
     "acceptTermsRequired": "You must accept the terms."
   },
   "Navigation": {
