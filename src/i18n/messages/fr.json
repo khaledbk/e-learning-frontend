@@ -76,6 +76,161 @@
     "handoffTitle": "La génération d'examens peut se brancher ici ensuite.",
     "handoffBody": "Le contrat d'onboarding, la disposition protégée et l'espace compte sont prêts pour la prochaine tranche verticale."
   },
+  "ExamGeneration": {
+    "headerBadge": "Sprint 4 MVP",
+    "pageTitle": "Créer, relire et archiver les évaluations.",
+    "pageSubtitle": "Préparez un brouillon, ajustez-le une fois, confirmez-le, puis retrouvez chaque évaluation dans l'archive.",
+    "studentCount": "{count} élèves prêts",
+    "mobileTabs": {
+      "create": "Créer",
+      "archive": "Archive"
+    },
+    "stepperEyebrow": "Parcours d'évaluation",
+    "title": "Créateur d'évaluation",
+    "subtitle": "Passez de l'élève au PDF simulé sans quitter l'espace parent protégé.",
+    "stepCount": "Étape {current} / {total}",
+    "studentGrade": "Niveau {grade}",
+    "common": {
+      "back": "Retour",
+      "downloading": "Téléchargement...",
+      "generateDraft": "Générer le brouillon",
+      "loading": "Traitement...",
+      "next": "Suivant",
+      "reconfigure": "Reconfigurer",
+      "regenerate": "Régénérer le brouillon",
+      "retry": "Réessayer"
+    },
+    "quarters": {
+      "Q1": "T1",
+      "Q2": "T2",
+      "Q3": "T3",
+      "Q4": "T4"
+    },
+    "difficulty": {
+      "EASY": "Facile",
+      "MEDIUM": "Moyen",
+      "HARD": "Difficile"
+    },
+    "difficultyHelp": {
+      "EASY": "Confiance et révision",
+      "MEDIUM": "Défi équilibré",
+      "HARD": "Niveau d'approfondissement"
+    },
+    "duration": {
+      "SHORT": "Courte",
+      "MEDIUM": "Moyenne",
+      "LONG": "Longue"
+    },
+    "durationHelp": {
+      "SHORT": "Parcours rapide de six questions",
+      "MEDIUM": "Série équilibrée de huit questions",
+      "LONG": "Série complète de dix questions"
+    },
+    "subjects": {
+      "francais": "Français",
+      "mathematiques": "Mathématiques",
+      "science_et_technologie": "Science et technologie",
+      "geographie_histoire_et_citoyennete": "Géographie, Histoire et Citoyenneté",
+      "anglais": "Anglais",
+      "arts": "Arts",
+      "education_physique_et_a_la_sante": "Éducation physique et à la santé"
+    },
+    "steps": {
+      "student": {
+        "eyebrow": "Étape 1",
+        "shortTitle": "Élève",
+        "title": "Choisissez votre élève",
+        "description": "Sélectionnez l'enfant concerné par cette évaluation."
+      },
+      "type": {
+        "eyebrow": "Étape 2",
+        "shortTitle": "Type",
+        "title": "Choisissez examen ou test",
+        "description": "Les examens utilisent un regroupement par trimestre; les tests ciblent une matière et une leçon.",
+        "examLabel": "Examen",
+        "testLabel": "Test",
+        "examDescription": "Regroupement trimestriel sur les thèmes du programme courant.",
+        "testDescription": "Une matière et une leçon pour une pratique ciblée.",
+        "quarterLabel": "Trimestre",
+        "coreSubjects": "Regroupement des matières principales",
+        "subjectLabel": "Matière",
+        "subjectPlaceholder": "Choisir une matière",
+        "lessonLabel": "Leçon",
+        "lessonPlaceholder": "Choisir une leçon"
+      },
+      "configure": {
+        "eyebrow": "Étape 3",
+        "shortTitle": "Réglages",
+        "title": "Ajustez difficulté et durée",
+        "description": "Pour le MVP, gardez un choix simple : une difficulté et une durée.",
+        "summaryEyebrow": "Format actuel",
+        "difficultyLabel": "Difficulté",
+        "durationLabel": "Durée"
+      },
+      "review": {
+        "eyebrow": "Étape 4",
+        "shortTitle": "Révision",
+        "title": "Relisez le brouillon",
+        "description": "Vérifiez le mélange des thèmes, parcourez les premières questions et décidez si vous devez régénérer.",
+        "configurationLabel": "Configuration du brouillon",
+        "questionCount": "{count} questions dans ce brouillon",
+        "questionLabel": "Question {count}",
+        "moreQuestions": "+ {count} autres questions dans le brouillon complet",
+        "cancel": "Annuler le brouillon",
+        "continue": "Passer à la confirmation"
+      },
+      "confirm": {
+        "eyebrow": "Étape 5",
+        "shortTitle": "Confirmation",
+        "title": "Confirmez puis téléchargez",
+        "description": "Validez ce brouillon avant de rendre le PDF simulé disponible.",
+        "readyDescription": "Le brouillon est confirmé. Téléchargez le PDF simulé ou créez une autre évaluation.",
+        "downloaded": "Téléchargé",
+        "summaryLine": "Les évaluations confirmées sont envoyées dans l'archive et restent téléchargeables plus tard.",
+        "pdfReady": "Le PDF simulé est prêt à être téléchargé.",
+        "createAnother": "Créer une autre",
+        "confirm": "Confirmer l'évaluation",
+        "download": "Télécharger en PDF"
+      }
+    },
+    "archive": {
+      "eyebrow": "Archive des évaluations",
+      "title": "Évaluations récentes",
+      "description": "L'archive est la seule zone défilante de cette vue.",
+      "empty": "Aucune évaluation pour le moment. Générez la première depuis le créateur.",
+      "createAssessment": "Créer une évaluation",
+      "assessmentLabel": "Évaluation",
+      "unknownStudent": "Élève inconnu",
+      "examLabel": "Examen · {count} thèmes",
+      "testLabel": "Test · {count} thèmes",
+      "download": "Télécharger le PDF",
+      "loadMore": "Charger plus"
+    },
+    "status": {
+      "DRAFT": "En attente",
+      "CONFIRMED": "Confirmé",
+      "MOCK_DOWNLOADED": "Téléchargé",
+      "FAILED": "Échec"
+    },
+    "toast": {
+      "downloadSuccess": "PDF téléchargé avec succès.",
+      "downloadError": "Impossible de télécharger le PDF pour le moment."
+    },
+    "validation": {
+      "studentRequired": "Sélectionnez d'abord un élève.",
+      "topicLoadFailed": "Impossible de charger les leçons pour cette matière.",
+      "examTopicsFailed": "Impossible de charger le regroupement trimestriel.",
+      "examTypeRequired": "Choisissez examen ou test.",
+      "configurationRequired": "Choisissez la difficulté et la durée.",
+      "quarterRequired": "Choisissez un trimestre pour l'examen.",
+      "subjectRequired": "Choisissez d'abord une matière.",
+      "topicRequired": "Sélectionnez une leçon avant de continuer.",
+      "noTopicsAvailable": "Aucun thème du programme n'est encore disponible pour cette sélection.",
+      "generateFailed": "Impossible de générer le brouillon.",
+      "confirmFailed": "Impossible de confirmer le brouillon.",
+      "draftMissing": "Générez un brouillon avant de le confirmer."
+    }
+  },
   "AccountPage": {
     "overline": "Compte",
     "title": "Vue d'ensemble du compte parent",

@@ -76,6 +76,161 @@
     "handoffTitle": "Exam generation can plug into this shell next.",
     "handoffBody": "The onboarding contract, protected layout, and account shell are ready for the next vertical slice."
   },
+  "ExamGeneration": {
+    "headerBadge": "Sprint 4 MVP",
+    "pageTitle": "Create, review, and archive assessments.",
+    "pageSubtitle": "Build a draft, adjust it once, confirm it, and keep every assessment ready for re-download.",
+    "studentCount": "{count} students ready",
+    "mobileTabs": {
+      "create": "Create",
+      "archive": "Archive"
+    },
+    "stepperEyebrow": "Assessment flow",
+    "title": "Assessment builder",
+    "subtitle": "Move from student to mock PDF without leaving the protected parent shell.",
+    "stepCount": "Step {current} / {total}",
+    "studentGrade": "Grade {grade}",
+    "common": {
+      "back": "Back",
+      "downloading": "Downloading...",
+      "generateDraft": "Generate draft",
+      "loading": "Working...",
+      "next": "Next",
+      "reconfigure": "Reconfigure",
+      "regenerate": "Regenerate draft",
+      "retry": "Retry"
+    },
+    "quarters": {
+      "Q1": "Q1",
+      "Q2": "Q2",
+      "Q3": "Q3",
+      "Q4": "Q4"
+    },
+    "difficulty": {
+      "EASY": "Easy",
+      "MEDIUM": "Medium",
+      "HARD": "Hard"
+    },
+    "difficultyHelp": {
+      "EASY": "Warm-up confidence",
+      "MEDIUM": "Balanced challenge",
+      "HARD": "Stretch level"
+    },
+    "duration": {
+      "SHORT": "Short",
+      "MEDIUM": "Medium",
+      "LONG": "Long"
+    },
+    "durationHelp": {
+      "SHORT": "Fast six-question run",
+      "MEDIUM": "Balanced eight-question set",
+      "LONG": "Full ten-question set"
+    },
+    "subjects": {
+      "francais": "French",
+      "mathematiques": "Mathematics",
+      "science_et_technologie": "Science and Technology",
+      "geographie_histoire_et_citoyennete": "Geography, History and Citizenship",
+      "anglais": "English",
+      "arts": "Arts",
+      "education_physique_et_a_la_sante": "Physical Education and Health"
+    },
+    "steps": {
+      "student": {
+        "eyebrow": "Step 1",
+        "shortTitle": "Student",
+        "title": "Select your student",
+        "description": "Choose which learner this assessment is for."
+      },
+      "type": {
+        "eyebrow": "Step 2",
+        "shortTitle": "Type",
+        "title": "Choose exam or test",
+        "description": "Exams use quarter bundles; tests target one subject and lesson.",
+        "examLabel": "Exam",
+        "testLabel": "Test",
+        "examDescription": "Quarter-based bundle across the current curriculum topics.",
+        "testDescription": "One subject and one lesson for a focused practice set.",
+        "quarterLabel": "Quarter",
+        "coreSubjects": "Core subject bundle",
+        "subjectLabel": "Subject",
+        "subjectPlaceholder": "Select a subject",
+        "lessonLabel": "Lesson",
+        "lessonPlaceholder": "Select a lesson"
+      },
+      "configure": {
+        "eyebrow": "Step 3",
+        "shortTitle": "Config",
+        "title": "Tune difficulty and duration",
+        "description": "Keep the choices tight for the MVP: one difficulty and one duration.",
+        "summaryEyebrow": "Current format",
+        "difficultyLabel": "Difficulty",
+        "durationLabel": "Duration"
+      },
+      "review": {
+        "eyebrow": "Step 4",
+        "shortTitle": "Review",
+        "title": "Review the draft",
+        "description": "Check the topic mix, preview the first questions, and decide whether to regenerate.",
+        "configurationLabel": "Draft configuration",
+        "questionCount": "{count} questions in this draft",
+        "questionLabel": "Question {count}",
+        "moreQuestions": "+ {count} more questions in the full draft",
+        "cancel": "Cancel draft",
+        "continue": "Continue to confirm"
+      },
+      "confirm": {
+        "eyebrow": "Step 5",
+        "shortTitle": "Confirm",
+        "title": "Confirm and download",
+        "description": "Lock this draft before the mock PDF becomes available.",
+        "readyDescription": "The draft is confirmed. Download the mock PDF now or create another assessment.",
+        "downloaded": "Downloaded",
+        "summaryLine": "Confirmed assessments are sent to the archive and can be downloaded again later.",
+        "pdfReady": "Mock PDF is ready for download.",
+        "createAnother": "Create another",
+        "confirm": "Confirm assessment",
+        "download": "Download as PDF"
+      }
+    },
+    "archive": {
+      "eyebrow": "Assessment archive",
+      "title": "Recent assessments",
+      "description": "The archive is the only scrollable area in this view.",
+      "empty": "No assessments yet. Generate the first one from the builder.",
+      "createAssessment": "Create assessment",
+      "assessmentLabel": "Assessment",
+      "unknownStudent": "Unknown student",
+      "examLabel": "Exam · {count} topics",
+      "testLabel": "Test · {count} topics",
+      "download": "Download PDF",
+      "loadMore": "Load more"
+    },
+    "status": {
+      "DRAFT": "Pending",
+      "CONFIRMED": "Confirmed",
+      "MOCK_DOWNLOADED": "Downloaded",
+      "FAILED": "Failed"
+    },
+    "toast": {
+      "downloadSuccess": "PDF downloaded successfully.",
+      "downloadError": "Unable to download the PDF right now."
+    },
+    "validation": {
+      "studentRequired": "Select a student first.",
+      "topicLoadFailed": "Unable to load lessons for this subject.",
+      "examTopicsFailed": "Unable to load the quarter topic bundle.",
+      "examTypeRequired": "Choose exam or test.",
+      "configurationRequired": "Pick both difficulty and duration.",
+      "quarterRequired": "Choose a quarter for the exam.",
+      "subjectRequired": "Choose a subject first.",
+      "topicRequired": "Select a lesson before continuing.",
+      "noTopicsAvailable": "No curriculum topics are available for this selection yet.",
+      "generateFailed": "Unable to generate the draft.",
+      "confirmFailed": "Unable to confirm the draft.",
+      "draftMissing": "Generate a draft before confirming it."
+    }
+  },
   "AccountPage": {
     "overline": "Account",
     "title": "Parent account overview",
