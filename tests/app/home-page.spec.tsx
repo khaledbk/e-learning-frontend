@@ -7,17 +7,17 @@ describe("HomePage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "A secure parent portal for Quebec families."
-      })
+        name: "A secure parent portal for Quebec families.",
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Launch parent onboarding" })
+      screen.getByRole("link", { name: "Launch parent onboarding" }),
     ).toHaveAttribute("href", "/fr/signup");
     expect(screen.queryByText(/Sprint/i)).not.toBeInTheDocument();
 
     expect(container.querySelector("section")).toHaveClass(
       "h-[calc(100dvh-88px)]",
-      "overflow-hidden"
+      "overflow-hidden",
     );
   });
 });

@@ -3,32 +3,32 @@ import { Card } from "@/design-system";
 
 const highlights = [
   {
-    title: "FR/EN onboarding"
+    title: "FR/EN onboarding",
   },
   {
-    title: "Learner setup before activation"
+    title: "Learner setup before activation",
   },
   {
-    title: "Session-safe parent portal"
-  }
+    title: "Session-safe parent portal",
+  },
 ];
 
 const journeySteps = [
   {
     step: "01",
     title: "Create the family account",
-    body: "Parent details, language, and region in one guided flow."
+    body: "Parent details, language, and region in one guided flow.",
   },
   {
     step: "02",
     title: "Add learner profiles",
-    body: "Capture each student before the account is activated."
+    body: "Capture each student before the account is activated.",
   },
   {
     step: "03",
     title: "Continue in the secure portal",
-    body: "Return to the protected space with the session intact."
-  }
+    body: "Return to the protected space with the session intact.",
+  },
 ];
 
 export default function HomePage() {

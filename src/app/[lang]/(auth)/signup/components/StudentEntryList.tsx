@@ -46,9 +46,7 @@ export default function StudentEntryList({
             <select
               aria-label={t("SignupForm.studentGrade")}
               value={student.grade}
-              onChange={(event) =>
-                onChange(index, "grade", event.target.value)
-              }
+              onChange={(event) => onChange(index, "grade", event.target.value)}
               className="h-10 rounded-[16px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100"
             >
               {gradeOptions.map((gradeOption) => (

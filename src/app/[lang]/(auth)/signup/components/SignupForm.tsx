@@ -70,7 +70,11 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
     });
   }
 
-  function updateStudent(index: number, field: EditableStudentField, value: string) {
+  function updateStudent(
+    index: number,
+    field: EditableStudentField,
+    value: string,
+  ) {
     setStudents((current) =>
       current.map((student, currentIndex) =>
         currentIndex === index
@@ -114,7 +118,8 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
 
     if (
       students.some(
-        (student) => !student.name.trim() || student.grade < 1 || student.grade > 6,
+        (student) =>
+          !student.name.trim() || student.grade < 1 || student.grade > 6,
       )
     ) {
       nextErrors.students = t("Validation.studentsInvalid");
