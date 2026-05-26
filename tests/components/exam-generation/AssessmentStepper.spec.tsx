@@ -328,6 +328,70 @@ function buildGenerateMock() {
   };
 }
 
+function buildExamGenerateMock() {
+  return {
+    request: {
+      query: GENERATE_EXAM_DRAFT_MUTATION,
+      variables: {
+        input: {
+          studentId: "student-123",
+          idempotencyKey: "a".repeat(64),
+          config: {
+            examType: ExamType.EXAM,
+            duration: Duration.SHORT,
+            topicSelections: [
+              {
+                topicId: "quarter-q1-topic-1",
+                numQuestions: 2,
+                difficulty: DifficultyLevel.MEDIUM,
+              },
+              {
+                topicId: "quarter-q1-topic-2",
+                numQuestions: 2,
+                difficulty: DifficultyLevel.MEDIUM,
+              },
+              {
+                topicId: "quarter-q1-topic-3",
+                numQuestions: 2,
+                difficulty: DifficultyLevel.MEDIUM,
+              },
+            ],
+          },
+        },
+      },
+    },
+    result: {
+      data: {
+        generateExamDraft: {
+          exam: buildExamResult({
+            config: {
+              examType: ExamType.EXAM,
+              duration: Duration.SHORT,
+              topicSelections: [
+                {
+                  topicId: "quarter-q1-topic-1",
+                  numQuestions: 2,
+                  difficulty: DifficultyLevel.MEDIUM,
+                },
+                {
+                  topicId: "quarter-q1-topic-2",
+                  numQuestions: 2,
+                  difficulty: DifficultyLevel.MEDIUM,
+                },
+                {
+                  topicId: "quarter-q1-topic-3",
+                  numQuestions: 2,
+                  difficulty: DifficultyLevel.MEDIUM,
+                },
+              ],
+            },
+          }),
+        },
+      },
+    },
+  };
+}
+
 function buildConfirmMock() {
   return {
     request: {
@@ -492,6 +556,125 @@ describe("AssessmentStepper", () => {
       screen.getByText(/quelle fraction correspond à la figure/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/choix multiple/i)).toBeInTheDocument();
+  });
+
+  it("strips Apollo typenames from exam topic selections before draft generation", async () => {
+    renderStepper([
+      buildSubjectCatalogMock(),
+      buildQuarterAvailabilityMock({
+        quarters: [
+          {
+            quarterKey: "Q1",
+            isSelectable: true,
+            qualifyingTopicCount: 3,
+            requiredTopicCount: 3,
+            selectedTopics: [
+              {
+                topicId: "quarter-q1-topic-1",
+                nameEn: "Numbers",
+                nameFr: "Nombres",
+                gradeLevels: [4],
+                subject: "Mathématiques",
+                region: Region.QC,
+                parentTopicId: "topic-math-root",
+                availableQuestionCount: 4,
+                requiredQuestionCount: 0,
+                isSelectable: true,
+                hasInferredCoverage: false,
+              },
+              {
+                topicId: "quarter-q1-topic-2",
+                nameEn: "Measurement",
+                nameFr: "Mesure",
+                gradeLevels: [4],
+                subject: "Mathématiques",
+                region: Region.QC,
+                parentTopicId: "topic-math-root",
+                availableQuestionCount: 4,
+                requiredQuestionCount: 0,
+                isSelectable: true,
+                hasInferredCoverage: false,
+              },
+              {
+                topicId: "quarter-q1-topic-3",
+                nameEn: "Geometry",
+                nameFr: "Géométrie",
+                gradeLevels: [4],
+                subject: "Mathématiques",
+                region: Region.QC,
+                parentTopicId: "topic-math-root",
+                availableQuestionCount: 4,
+                requiredQuestionCount: 0,
+                isSelectable: true,
+                hasInferredCoverage: false,
+              },
+            ],
+            topicSelections: [
+              {
+                __typename: "TopicSelection",
+                topicId: "quarter-q1-topic-1",
+                numQuestions: 2,
+                difficulty: DifficultyLevel.MEDIUM,
+              },
+              {
+                __typename: "TopicSelection",
+                topicId: "quarter-q1-topic-2",
+                numQuestions: 2,
+                difficulty: DifficultyLevel.MEDIUM,
+              },
+              {
+                __typename: "TopicSelection",
+                topicId: "quarter-q1-topic-3",
+                numQuestions: 2,
+                difficulty: DifficultyLevel.MEDIUM,
+              },
+            ],
+          },
+          {
+            quarterKey: "Q2",
+            isSelectable: false,
+            qualifyingTopicCount: 0,
+            requiredTopicCount: 3,
+            selectedTopics: [],
+            topicSelections: [],
+          },
+          {
+            quarterKey: "Q3",
+            isSelectable: false,
+            qualifyingTopicCount: 0,
+            requiredTopicCount: 3,
+            selectedTopics: [],
+            topicSelections: [],
+          },
+          {
+            quarterKey: "Q4",
+            isSelectable: false,
+            qualifyingTopicCount: 0,
+            requiredTopicCount: 3,
+            selectedTopics: [],
+            topicSelections: [],
+          },
+        ],
+      }),
+      buildExamGenerateMock(),
+    ]);
+
+    await openTypeStep();
+    fireEvent.click(screen.getByRole("button", { name: /^examen$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^t1$/i })).toBeEnabled();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /^t1$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /générer le brouillon/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/relisez le brouillon/i)).toBeInTheDocument();
+    });
   });
 
   it("locks tests to short duration and resets stale long exam duration before generation", async () => {

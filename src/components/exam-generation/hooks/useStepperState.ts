@@ -152,6 +152,16 @@ function createFingerprint(input: {
   });
 }
 
+function sanitizeTopicSelections(
+  topicSelections: readonly (TopicSelectionInput & { __typename?: string })[],
+): TopicSelectionInput[] {
+  return topicSelections.map((selection) => ({
+    topicId: selection.topicId,
+    numQuestions: selection.numQuestions,
+    difficulty: selection.difficulty,
+  }));
+}
+
 export function useStepperState({
   lang,
   session,
@@ -728,6 +738,8 @@ export function useStepperState({
       return null;
     }
 
+    const sanitizedTopicSelections = sanitizeTopicSelections(topicSelections);
+
     const fingerprint = createFingerprint({
       difficulty: state.difficulty,
       duration: state.duration,
@@ -736,13 +748,13 @@ export function useStepperState({
       selectedSubject: state.selectedSubject,
       selectedTopicId: state.selectedTopicId,
       studentId: selectedStudent.studentId,
-      topicSelections,
+      topicSelections: sanitizedTopicSelections,
     });
 
     return {
       fingerprint,
       selectedTopics,
-      topicSelections,
+      topicSelections: sanitizedTopicSelections,
     };
   }
 
