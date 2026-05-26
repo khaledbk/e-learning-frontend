@@ -84,6 +84,7 @@ export interface ExamRecord {
   createdAt: string;
   confirmedAt?: string | null;
   mockDownloadedAt?: string | null;
+  downloadBundleUrl?: string | null;
   mockPdfUrl?: string | null;
 }
 
@@ -188,6 +189,7 @@ export const EXAM_FIELDS_FRAGMENT = gql`
     createdAt
     confirmedAt
     mockDownloadedAt
+    downloadBundleUrl
     mockPdfUrl
     config {
       examType

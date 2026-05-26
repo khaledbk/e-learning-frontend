@@ -188,27 +188,26 @@
         "eyebrow": "Step 5",
         "shortTitle": "Confirm",
         "title": "Confirm and download",
-        "description": "Lock this draft before the mock PDF becomes available.",
-        "readyDescription": "The draft is confirmed. Download the mock PDF now or create another assessment.",
+        "description": "Lock this draft before the assessment bundle becomes available.",
+        "readyDescription": "The draft is confirmed. Download the bundle with the assessment and correction or create another assessment.",
         "downloaded": "Downloaded",
-        "summaryLine": "Confirmed assessments are sent to the archive and can be downloaded again later.",
-        "pdfReady": "Mock PDF is ready for download.",
+        "summaryLine": "Confirmed assessments move to the archive and the same bundle can be downloaded again later.",
         "createAnother": "Create another",
         "confirm": "Confirm assessment",
-        "download": "Download as PDF"
+        "download": "Download bundle"
       }
     },
     "archive": {
       "eyebrow": "Assessment archive",
       "title": "Recent assessments",
-      "description": "The archive is the only scrollable area in this view.",
+      "description": "Download the assessment bundle again from the archive whenever you need it.",
       "empty": "No assessments yet. Generate the first one from the builder.",
       "createAssessment": "Create assessment",
       "assessmentLabel": "Assessment",
       "unknownStudent": "Unknown student",
       "examLabel": "Exam · {count} topics",
       "testLabel": "Test · {count} topics",
-      "download": "Download PDF",
+      "download": "Download bundle",
       "loadMore": "Load more"
     },
     "status": {
@@ -218,8 +217,8 @@
       "FAILED": "Failed"
     },
     "toast": {
-      "downloadSuccess": "PDF downloaded successfully.",
-      "downloadError": "Unable to download the PDF right now."
+      "downloadSuccess": "Assessment bundle downloaded successfully.",
+      "downloadError": "Unable to download the assessment bundle right now."
     },
     "validation": {
       "studentRequired": "Select a student first.",

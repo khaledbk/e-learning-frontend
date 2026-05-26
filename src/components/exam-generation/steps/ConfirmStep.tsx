@@ -44,10 +44,12 @@ export function ConfirmStep({
           ) : null}
         </div>
         <div className="grid gap-2 font-body text-sm leading-6 text-slate-600">
+          <p>
+            {isConfirmed
+              ? t("ExamGeneration.steps.confirm.readyDescription")
+              : t("ExamGeneration.steps.confirm.description")}
+          </p>
           <p>{t("ExamGeneration.steps.confirm.summaryLine")}</p>
-          {draftExam?.mockPdfUrl ? (
-            <p>{t("ExamGeneration.steps.confirm.pdfReady")}</p>
-          ) : null}
         </div>
       </div>
 

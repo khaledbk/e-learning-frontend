@@ -24,10 +24,11 @@ jest.mock("@/lib/exam-generation/idempotency", () => ({
   createIdempotencyKey: jest.fn().mockResolvedValue("a".repeat(64)),
 }));
 
-const downloadMockPdf = jest.fn();
+const downloadAssessmentBundle = jest.fn();
 
 jest.mock("@/lib/exam-generation/download", () => ({
-  downloadMockPdf: (...args: unknown[]) => downloadMockPdf(...args),
+  downloadAssessmentBundle: (...args: unknown[]) =>
+    downloadAssessmentBundle(...args),
 }));
 
 const session = {
@@ -260,6 +261,7 @@ function buildExamResult(overrides: Partial<Record<string, unknown>> = {}) {
     createdAt: "2026-05-24T10:00:00.000Z",
     confirmedAt: null,
     mockDownloadedAt: null,
+    downloadBundleUrl: null,
     mockPdfUrl: null,
     config: {
       examType: ExamType.TEST,
@@ -342,8 +344,8 @@ function buildConfirmMock() {
           exam: buildExamResult({
             status: ExamStatus.CONFIRMED,
             confirmedAt: "2026-05-24T10:03:00.000Z",
-            mockPdfUrl:
-              "/exams/018f77f8-9b08-7bbf-bd0a-2285ec4878a1/download-mock-pdf",
+            downloadBundleUrl:
+              "/exams/018f77f8-9b08-7bbf-bd0a-2285ec4878a1/download-bundle",
           }),
         },
       },
@@ -399,8 +401,10 @@ async function reachConfigureStep() {
 
 describe("AssessmentStepper", () => {
   beforeEach(() => {
-    downloadMockPdf.mockReset();
-    downloadMockPdf.mockResolvedValue({ filename: "exam.pdf" });
+    downloadAssessmentBundle.mockReset();
+    downloadAssessmentBundle.mockResolvedValue({
+      filename: "assessment_bundle.zip",
+    });
   });
 
   it("shows validation when the parent tries to continue without selecting a student", () => {
@@ -784,7 +788,7 @@ describe("AssessmentStepper", () => {
     });
   });
 
-  it("confirms the draft and downloads the mock PDF", async () => {
+  it("confirms the draft and downloads the assessment bundle", async () => {
     renderStepper([
       buildSubjectCatalogMock(),
       buildTopicQueryMock(),
@@ -812,19 +816,19 @@ describe("AssessmentStepper", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole("button", { name: /télécharger en pdf/i }),
+        screen.getByRole("button", { name: /télécharger la trousse/i }),
       ).toBeInTheDocument();
     });
 
     fireEvent.click(
-      screen.getByRole("button", { name: /télécharger en pdf/i }),
+      screen.getByRole("button", { name: /télécharger la trousse/i }),
     );
 
     await waitFor(() => {
-      expect(downloadMockPdf).toHaveBeenCalledWith({
+      expect(downloadAssessmentBundle).toHaveBeenCalledWith({
         examId: "018f77f8-9b08-7bbf-bd0a-2285ec4878a1",
-        mockPdfUrl:
-          "/exams/018f77f8-9b08-7bbf-bd0a-2285ec4878a1/download-mock-pdf",
+        downloadBundleUrl:
+          "/exams/018f77f8-9b08-7bbf-bd0a-2285ec4878a1/download-bundle",
       });
     });
   });

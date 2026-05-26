@@ -2,7 +2,7 @@
 
 import { ExamStatus, ExamType, type ParentSession } from "@e-learning/types";
 import { useEffect, useMemo, useState } from "react";
-import { downloadMockPdf } from "@/lib/exam-generation/download";
+import { downloadAssessmentBundle } from "@/lib/exam-generation/download";
 import { getTranslator, type AppLang } from "@/i18n";
 import type { ExamRecord } from "@/lib/exam-generation/graphql";
 import type { AssessmentToastState } from "@/components/exam-generation/contracts";
@@ -101,9 +101,9 @@ export function AssessmentArchiveList({
     setDownloadingExamId(exam.examId);
 
     try {
-      await downloadMockPdf({
+      await downloadAssessmentBundle({
         examId: exam.examId,
-        mockPdfUrl: exam.mockPdfUrl,
+        downloadBundleUrl: exam.downloadBundleUrl,
       });
 
       onToast?.({

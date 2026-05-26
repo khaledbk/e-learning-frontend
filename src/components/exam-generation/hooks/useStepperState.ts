@@ -11,7 +11,7 @@ import { startTransition, useMemo, useState } from "react";
 import { useApolloClient } from "@apollo/client/react";
 import { getTranslator, type AppLang } from "@/i18n";
 import type { ExamQuarter } from "@/lib/exam-generation/catalog";
-import { downloadMockPdf } from "@/lib/exam-generation/download";
+import { downloadAssessmentBundle } from "@/lib/exam-generation/download";
 import {
   CONFIRM_EXAM_MUTATION,
   GENERATE_EXAM_DRAFT_MUTATION,
@@ -939,9 +939,9 @@ export function useStepperState({
     }));
 
     try {
-      await downloadMockPdf({
+      await downloadAssessmentBundle({
         examId: state.draftExam.examId,
-        mockPdfUrl: state.draftExam.mockPdfUrl,
+        downloadBundleUrl: state.draftExam.downloadBundleUrl,
       });
 
       startTransition(() => {

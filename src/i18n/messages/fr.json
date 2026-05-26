@@ -188,27 +188,26 @@
         "eyebrow": "Étape 5",
         "shortTitle": "Confirmation",
         "title": "Confirmez puis téléchargez",
-        "description": "Validez ce brouillon avant de rendre le PDF simulé disponible.",
-        "readyDescription": "Le brouillon est confirmé. Téléchargez le PDF simulé ou créez une autre évaluation.",
+        "description": "Validez ce brouillon avant de rendre la trousse d'évaluation disponible.",
+        "readyDescription": "Le brouillon est confirmé. Téléchargez la trousse avec l'évaluation et le corrigé, ou créez une autre évaluation.",
         "downloaded": "Téléchargé",
-        "summaryLine": "Les évaluations confirmées sont envoyées dans l'archive et restent téléchargeables plus tard.",
-        "pdfReady": "Le PDF simulé est prêt à être téléchargé.",
+        "summaryLine": "Les évaluations confirmées passent dans l'archive et la même trousse reste téléchargeable plus tard.",
         "createAnother": "Créer une autre",
         "confirm": "Confirmer l'évaluation",
-        "download": "Télécharger en PDF"
+        "download": "Télécharger la trousse"
       }
     },
     "archive": {
       "eyebrow": "Archive des évaluations",
       "title": "Évaluations récentes",
-      "description": "L'archive est la seule zone défilante de cette vue.",
+      "description": "Retéléchargez la trousse d'évaluation depuis l'archive quand vous en avez besoin.",
       "empty": "Aucune évaluation pour le moment. Générez la première depuis le créateur.",
       "createAssessment": "Créer une évaluation",
       "assessmentLabel": "Évaluation",
       "unknownStudent": "Élève inconnu",
       "examLabel": "Examen · {count} thèmes",
       "testLabel": "Test · {count} thèmes",
-      "download": "Télécharger le PDF",
+      "download": "Télécharger la trousse",
       "loadMore": "Charger plus"
     },
     "status": {
@@ -218,8 +217,8 @@
       "FAILED": "Échec"
     },
     "toast": {
-      "downloadSuccess": "PDF téléchargé avec succès.",
-      "downloadError": "Impossible de télécharger le PDF pour le moment."
+      "downloadSuccess": "Trousse d'évaluation téléchargée avec succès.",
+      "downloadError": "Impossible de télécharger la trousse d'évaluation pour le moment."
     },
     "validation": {
       "studentRequired": "Sélectionnez d'abord un élève.",

@@ -9,17 +9,20 @@ function getBackendBaseUrl(): string {
 
 function resolveDownloadUrl(
   examId: string,
-  mockPdfUrl?: string | null,
+  downloadBundleUrl?: string | null,
 ): string {
-  if (!mockPdfUrl) {
-    return `${getBackendBaseUrl()}/exams/${examId}/download-mock-pdf`;
+  if (!downloadBundleUrl) {
+    return `${getBackendBaseUrl()}/exams/${examId}/download-bundle`;
   }
 
-  if (mockPdfUrl.startsWith("http://") || mockPdfUrl.startsWith("https://")) {
-    return mockPdfUrl;
+  if (
+    downloadBundleUrl.startsWith("http://") ||
+    downloadBundleUrl.startsWith("https://")
+  ) {
+    return downloadBundleUrl;
   }
 
-  return `${getBackendBaseUrl()}${mockPdfUrl.startsWith("/") ? "" : "/"}${mockPdfUrl}`;
+  return `${getBackendBaseUrl()}${downloadBundleUrl.startsWith("/") ? "" : "/"}${downloadBundleUrl}`;
 }
 
 function getFilenameFromDisposition(
@@ -27,11 +30,11 @@ function getFilenameFromDisposition(
   examId: string,
 ): string {
   if (!headerValue) {
-    return `exam_${examId}.pdf`;
+    return `assessment_bundle_${examId}.zip`;
   }
 
   const filenameMatch = headerValue.match(/filename="?([^";]+)"?/i);
-  return filenameMatch?.[1] ?? `exam_${examId}.pdf`;
+  return filenameMatch?.[1] ?? `assessment_bundle_${examId}.zip`;
 }
 
 function triggerBrowserDownload(blob: Blob, filename: string): void {
@@ -50,12 +53,12 @@ function triggerBrowserDownload(blob: Blob, filename: string): void {
   }, 0);
 }
 
-export async function downloadMockPdf(input: {
+export async function downloadAssessmentBundle(input: {
   examId: string;
-  mockPdfUrl?: string | null;
+  downloadBundleUrl?: string | null;
 }): Promise<{ filename: string }> {
   const response = await fetch(
-    resolveDownloadUrl(input.examId, input.mockPdfUrl),
+    resolveDownloadUrl(input.examId, input.downloadBundleUrl),
     {
       credentials: "include",
       headers: {
