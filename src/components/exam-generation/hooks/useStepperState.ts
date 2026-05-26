@@ -10,28 +10,30 @@ import {
 import { startTransition, useMemo, useState } from "react";
 import { useApolloClient } from "@apollo/client/react";
 import { getTranslator, type AppLang } from "@/i18n";
-import {
-  EXAM_SUBJECTS,
-  TEST_SUBJECTS,
-  buildTopicSelections,
-  getQuarterTopics,
-  type ExamQuarter,
-} from "@/lib/exam-generation/catalog";
+import type { ExamQuarter } from "@/lib/exam-generation/catalog";
 import { downloadMockPdf } from "@/lib/exam-generation/download";
 import {
   CONFIRM_EXAM_MUTATION,
   GENERATE_EXAM_DRAFT_MUTATION,
+  GET_EXAM_QUARTER_AVAILABILITY_BY_GRADE_AND_REGION_QUERY,
+  GET_SUBJECT_CATALOG_BY_GRADE_AND_REGION_QUERY,
   GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY,
   RECONFIGURE_AND_REGENERATE_MUTATION,
   type ConfirmExamMutationData,
   type ConfirmExamMutationVariables,
+  type ExamQuarterAvailabilityRecord,
   type ExamRecord,
   type GenerateExamDraftMutationData,
   type GenerateExamDraftMutationVariables,
+  type GetExamQuarterAvailabilityByGradeAndRegionQueryData,
+  type GetExamQuarterAvailabilityByGradeAndRegionQueryVariables,
+  type GetSubjectCatalogByGradeAndRegionQueryData,
+  type GetSubjectCatalogByGradeAndRegionQueryVariables,
   type GetTopicsByGradeAndSubjectQueryData,
   type GetTopicsByGradeAndSubjectQueryVariables,
   type ReconfigureAndRegenerateMutationData,
   type ReconfigureAndRegenerateMutationVariables,
+  type SubjectCatalogRecord,
   type TopicRecord,
   type TopicSelectionInput,
 } from "@/lib/exam-generation/graphql";
@@ -53,14 +55,16 @@ interface StepperState {
   selectedTopicId?: string;
   difficulty?: DifficultyLevel;
   duration?: Duration;
+  subjectCatalog: SubjectCatalogRecord[];
   subjectTopics: TopicRecord[];
-  examTopicPool: TopicRecord[];
+  examQuarterAvailability: ExamQuarterAvailabilityRecord[];
   draftExam?: ExamRecord;
   selectedTopicsForDraft: TopicRecord[];
   submittedFingerprint?: string;
   inlineError?: string;
+  isSubjectCatalogLoading: boolean;
   isSubjectLoading: boolean;
-  isExamTopicsLoading: boolean;
+  isQuarterAvailabilityLoading: boolean;
   isGenerating: boolean;
   isConfirming: boolean;
   isDownloading: boolean;
@@ -76,8 +80,30 @@ interface UseStepperStateOptions {
 
 const STEP_COUNT = 5;
 
+function getClearedDraftFields() {
+  return {
+    draftExam: undefined,
+    hasDownloaded: false,
+    selectedTopicsForDraft: [],
+    submittedFingerprint: undefined,
+  } satisfies Pick<
+    StepperState,
+    "draftExam" | "hasDownloaded" | "selectedTopicsForDraft" | "submittedFingerprint"
+  >;
+}
+
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
+}
+
+function buildAvailabilityKey(input: {
+  studentId: string;
+  grade: number;
+  region: string;
+  difficulty: DifficultyLevel;
+  duration: Duration;
+}): string {
+  return `${input.studentId}:${input.grade}:${input.region}:${input.difficulty}:${input.duration}`;
 }
 
 function createFingerprint(input: {
@@ -116,21 +142,26 @@ export function useStepperState({
 }: UseStepperStateOptions) {
   const client = useApolloClient();
   const t = getTranslator(lang);
+  const [subjectCatalogCache, setSubjectCatalogCache] = useState<
+    Record<string, SubjectCatalogRecord[]>
+  >({});
   const [subjectTopicCache, setSubjectTopicCache] = useState<
     Record<string, TopicRecord[]>
   >({});
-  const [examTopicPoolCache, setExamTopicPoolCache] = useState<
-    Record<string, TopicRecord[]>
+  const [quarterAvailabilityCache, setQuarterAvailabilityCache] = useState<
+    Record<string, ExamQuarterAvailabilityRecord[]>
   >({});
   const [state, setState] = useState<StepperState>({
     currentStep: 0,
     difficulty: DifficultyLevel.MEDIUM,
     duration: Duration.SHORT,
+    subjectCatalog: [],
     subjectTopics: [],
-    examTopicPool: [],
+    examQuarterAvailability: [],
     selectedTopicsForDraft: [],
+    isSubjectCatalogLoading: false,
     isSubjectLoading: false,
-    isExamTopicsLoading: false,
+    isQuarterAvailabilityLoading: false,
     isGenerating: false,
     isConfirming: false,
     isDownloading: false,
@@ -156,18 +187,21 @@ export function useStepperState({
   function resetDraftState() {
     setState((current) => ({
       ...current,
-      draftExam: undefined,
-      hasDownloaded: false,
-      selectedTopicsForDraft: [],
-      submittedFingerprint: undefined,
+      ...getClearedDraftFields(),
     }));
   }
 
-  function markDraftDirty() {
-    setState((current) => ({
+  function clearDraftInState(current: StepperState): StepperState {
+    return {
       ...current,
-      hasDownloaded: false,
-      inlineError: undefined,
+      ...getClearedDraftFields(),
+    };
+  }
+
+  function invalidateDraftState(message?: string) {
+    setState((current) => ({
+      ...clearDraftInState(current),
+      inlineError: message,
     }));
   }
 
@@ -178,21 +212,166 @@ export function useStepperState({
     }));
   }
 
-  async function getTopicsForSubject(subject: string): Promise<TopicRecord[]> {
-    if (!selectedStudent) {
+  function resolveAvailabilityRequest(input?: {
+    studentId?: string;
+    grade?: number;
+    difficulty?: DifficultyLevel;
+    duration?: Duration;
+  }) {
+    const studentId = input?.studentId ?? selectedStudent?.studentId;
+    const grade = input?.grade ?? selectedStudent?.grade;
+    const difficulty = input?.difficulty ?? state.difficulty;
+    const duration = input?.duration ?? state.duration;
+
+    if (!studentId || !grade || !difficulty || !duration) {
+      return null;
+    }
+
+    return {
+      studentId,
+      grade,
+      difficulty,
+      duration,
+      region: session.parent.region,
+    };
+  }
+
+  async function ensureSubjectCatalog(input?: {
+    studentId?: string;
+    grade?: number;
+    difficulty?: DifficultyLevel;
+    duration?: Duration;
+  }): Promise<SubjectCatalogRecord[]> {
+    const availability = resolveAvailabilityRequest(input);
+
+    if (!availability) {
       return [];
     }
 
-    const cacheKey = `${selectedStudent.grade}:${session.parent.region}:${subject}`;
+    const cacheKey = `${buildAvailabilityKey(availability)}:subjects`;
+    const cachedCatalog = subjectCatalogCache[cacheKey];
+
+    if (cachedCatalog) {
+      startTransition(() => {
+        setState((current) => {
+          if (
+            current.studentId !== availability.studentId ||
+            current.difficulty !== availability.difficulty ||
+            current.duration !== availability.duration
+          ) {
+            return current;
+          }
+
+          return {
+            ...current,
+            isSubjectCatalogLoading: false,
+            subjectCatalog: cachedCatalog,
+          };
+        });
+      });
+
+      return cachedCatalog;
+    }
+
+    setState((current) => ({
+      ...current,
+      inlineError: undefined,
+      isSubjectCatalogLoading: true,
+      subjectCatalog: [],
+    }));
+
+    try {
+      const { data } = await client.query<
+        GetSubjectCatalogByGradeAndRegionQueryData,
+        GetSubjectCatalogByGradeAndRegionQueryVariables
+      >({
+        query: GET_SUBJECT_CATALOG_BY_GRADE_AND_REGION_QUERY,
+        variables: {
+          grade: availability.grade,
+          region: availability.region,
+          difficulty: availability.difficulty,
+          duration: availability.duration,
+        },
+        fetchPolicy: "network-only",
+      });
+      const nextCatalog = data?.getSubjectCatalogByGradeAndRegion ?? [];
+
+      startTransition(() => {
+        setSubjectCatalogCache((currentCache) => ({
+          ...currentCache,
+          [cacheKey]: nextCatalog,
+        }));
+        setState((current) => {
+          if (
+            current.studentId !== availability.studentId ||
+            current.difficulty !== availability.difficulty ||
+            current.duration !== availability.duration
+          ) {
+            return current;
+          }
+
+          return {
+            ...current,
+            isSubjectCatalogLoading: false,
+            subjectCatalog: nextCatalog,
+          };
+        });
+      });
+
+      return nextCatalog;
+    } catch (error) {
+      startTransition(() => {
+        setState((current) => ({
+          ...current,
+          inlineError: getErrorMessage(
+            error,
+            t("ExamGeneration.validation.subjectCatalogLoadFailed"),
+          ),
+          isSubjectCatalogLoading: false,
+          subjectCatalog: [],
+        }));
+      });
+
+      return [];
+    }
+  }
+
+  async function getTopicsForSubject(
+    subject: string,
+    input?: {
+      studentId?: string;
+      grade?: number;
+      difficulty?: DifficultyLevel;
+      duration?: Duration;
+    },
+  ): Promise<TopicRecord[]> {
+    const availability = resolveAvailabilityRequest(input);
+
+    if (!availability) {
+      return [];
+    }
+
+    const cacheKey = `${buildAvailabilityKey(availability)}:subject:${subject}`;
     const cachedTopics = subjectTopicCache[cacheKey];
 
     if (cachedTopics) {
       startTransition(() => {
-        setState((current) => ({
-          ...current,
-          subjectTopics: cachedTopics,
-          isSubjectLoading: false,
-        }));
+        setState((current) => {
+          if (
+            current.studentId !== availability.studentId ||
+            current.difficulty !== availability.difficulty ||
+            current.duration !== availability.duration ||
+            current.selectedSubject !== subject
+          ) {
+            return current;
+          }
+
+          return {
+            ...current,
+            subjectTopics: cachedTopics,
+            isSubjectLoading: false,
+          };
+        });
       });
 
       return cachedTopics;
@@ -212,9 +391,11 @@ export function useStepperState({
       >({
         query: GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY,
         variables: {
-          grade: selectedStudent.grade,
-          region: session.parent.region,
+          grade: availability.grade,
+          region: availability.region,
           subject,
+          difficulty: availability.difficulty,
+          duration: availability.duration,
         },
         fetchPolicy: "network-only",
       });
@@ -225,11 +406,22 @@ export function useStepperState({
           ...currentCache,
           [cacheKey]: nextTopics,
         }));
-        setState((current) => ({
-          ...current,
-          isSubjectLoading: false,
-          subjectTopics: nextTopics,
-        }));
+        setState((current) => {
+          if (
+            current.studentId !== availability.studentId ||
+            current.difficulty !== availability.difficulty ||
+            current.duration !== availability.duration ||
+            current.selectedSubject !== subject
+          ) {
+            return current;
+          }
+
+          return {
+            ...current,
+            isSubjectLoading: false,
+            subjectTopics: nextTopics,
+          };
+        });
       });
 
       return nextTopics;
@@ -250,99 +442,184 @@ export function useStepperState({
     }
   }
 
-  async function ensureExamTopicPool(): Promise<TopicRecord[]> {
-    if (!selectedStudent) {
+  async function ensureQuarterAvailability(input?: {
+    studentId?: string;
+    grade?: number;
+    difficulty?: DifficultyLevel;
+    duration?: Duration;
+  }): Promise<ExamQuarterAvailabilityRecord[]> {
+    const availability = resolveAvailabilityRequest(input);
+
+    if (!availability) {
       return [];
     }
 
-    const cacheKey = `${selectedStudent.grade}:${session.parent.region}:exam`;
-    const cachedTopics = examTopicPoolCache[cacheKey];
+    const cacheKey = `${buildAvailabilityKey(availability)}:quarters`;
+    const cachedQuarters = quarterAvailabilityCache[cacheKey];
 
-    if (cachedTopics) {
+    if (cachedQuarters) {
       startTransition(() => {
-        setState((current) => ({
-          ...current,
-          examTopicPool: cachedTopics,
-          isExamTopicsLoading: false,
-        }));
+        setState((current) => {
+          if (
+            current.studentId !== availability.studentId ||
+            current.difficulty !== availability.difficulty ||
+            current.duration !== availability.duration
+          ) {
+            return current;
+          }
+
+          return {
+            ...current,
+            examQuarterAvailability: cachedQuarters,
+            isQuarterAvailabilityLoading: false,
+          };
+        });
       });
 
-      return cachedTopics;
+      return cachedQuarters;
     }
 
     setState((current) => ({
       ...current,
+      examQuarterAvailability: [],
       inlineError: undefined,
-      isExamTopicsLoading: true,
-      examTopicPool: [],
+      isQuarterAvailabilityLoading: true,
     }));
 
     try {
-      const topicGroups = await Promise.all(
-        EXAM_SUBJECTS.map(async (subject) => {
-          try {
-            const { data } = await client.query<
-              GetTopicsByGradeAndSubjectQueryData,
-              GetTopicsByGradeAndSubjectQueryVariables
-            >({
-              query: GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY,
-              variables: {
-                grade: selectedStudent.grade,
-                region: session.parent.region,
-                subject,
-              },
-              fetchPolicy: "network-only",
-            });
-
-            return data?.getTopicsByGradeAndSubject ?? [];
-          } catch {
-            return [];
-          }
-        }),
-      );
-
-      const mergedTopics = topicGroups
-        .flat()
-        .reduce<TopicRecord[]>((uniqueTopics, nextTopic) => {
-          if (
-            uniqueTopics.some(
-              (currentTopic) => currentTopic.topicId === nextTopic.topicId,
-            )
-          ) {
-            return uniqueTopics;
-          }
-
-          return [...uniqueTopics, nextTopic];
-        }, [])
-        .sort((left, right) => left.nameFr.localeCompare(right.nameFr, "fr"));
+      const { data } = await client.query<
+        GetExamQuarterAvailabilityByGradeAndRegionQueryData,
+        GetExamQuarterAvailabilityByGradeAndRegionQueryVariables
+      >({
+        query: GET_EXAM_QUARTER_AVAILABILITY_BY_GRADE_AND_REGION_QUERY,
+        variables: {
+          grade: availability.grade,
+          region: availability.region,
+          difficulty: availability.difficulty,
+          duration: availability.duration,
+        },
+        fetchPolicy: "network-only",
+      });
+      const nextQuarters =
+        data?.getExamQuarterAvailabilityByGradeAndRegion ?? [];
 
       startTransition(() => {
-        setExamTopicPoolCache((currentCache) => ({
+        setQuarterAvailabilityCache((currentCache) => ({
           ...currentCache,
-          [cacheKey]: mergedTopics,
+          [cacheKey]: nextQuarters,
         }));
-        setState((current) => ({
-          ...current,
-          examTopicPool: mergedTopics,
-          isExamTopicsLoading: false,
-        }));
+        setState((current) => {
+          if (
+            current.studentId !== availability.studentId ||
+            current.difficulty !== availability.difficulty ||
+            current.duration !== availability.duration
+          ) {
+            return current;
+          }
+
+          return {
+            ...current,
+            examQuarterAvailability: nextQuarters,
+            isQuarterAvailabilityLoading: false,
+          };
+        });
       });
 
-      return mergedTopics;
+      return nextQuarters;
     } catch (error) {
       startTransition(() => {
         setState((current) => ({
           ...current,
+          examQuarterAvailability: [],
           inlineError: getErrorMessage(
             error,
             t("ExamGeneration.validation.examTopicsFailed"),
           ),
-          examTopicPool: [],
-          isExamTopicsLoading: false,
+          isQuarterAvailabilityLoading: false,
         }));
       });
 
       return [];
+    }
+  }
+
+  async function refreshTestAvailability(input: {
+    studentId?: string;
+    grade?: number;
+    difficulty: DifficultyLevel;
+    duration: Duration;
+    selectedSubject?: string;
+    selectedTopicId?: string;
+  }) {
+    const nextCatalog = await ensureSubjectCatalog(input);
+
+    if (!input.selectedSubject) {
+      return;
+    }
+
+    const selectedSubject = nextCatalog.find(
+      (subject) => subject.subject === input.selectedSubject,
+    );
+
+    if (!selectedSubject?.isSelectable) {
+      startTransition(() => {
+        setState((current) => ({
+          ...clearDraftInState(current),
+          inlineError: t("ExamGeneration.validation.selectionBecameUnavailable"),
+          selectedSubject: undefined,
+          selectedTopicId: undefined,
+          subjectTopics: [],
+        }));
+      });
+      return;
+    }
+
+    const nextTopics = await getTopicsForSubject(input.selectedSubject, input);
+
+    if (!input.selectedTopicId) {
+      return;
+    }
+
+    const selectedTopic = nextTopics.find(
+      (topic) => topic.topicId === input.selectedTopicId,
+    );
+
+    if (!selectedTopic?.isSelectable) {
+      startTransition(() => {
+        setState((current) => ({
+          ...clearDraftInState(current),
+          inlineError: t("ExamGeneration.validation.selectionBecameUnavailable"),
+          selectedTopicId: undefined,
+        }));
+      });
+    }
+  }
+
+  async function refreshQuarterAvailability(input: {
+    studentId?: string;
+    grade?: number;
+    difficulty: DifficultyLevel;
+    duration: Duration;
+    selectedQuarter?: ExamQuarter;
+  }) {
+    const nextQuarters = await ensureQuarterAvailability(input);
+
+    if (!input.selectedQuarter) {
+      return;
+    }
+
+    const selectedQuarter = nextQuarters.find(
+      (quarter) => quarter.quarterKey === input.selectedQuarter,
+    );
+
+    if (!selectedQuarter?.isSelectable) {
+      startTransition(() => {
+        setState((current) => ({
+          ...clearDraftInState(current),
+          inlineError: t("ExamGeneration.validation.selectionBecameUnavailable"),
+          selectedQuarter: undefined,
+        }));
+      });
     }
   }
 
@@ -363,6 +640,7 @@ export function useStepperState({
     }
 
     let selectedTopics: TopicRecord[] = [];
+    let topicSelections: TopicSelectionInput[] = [];
 
     if (state.examType === ExamType.EXAM) {
       if (!state.selectedQuarter) {
@@ -370,12 +648,21 @@ export function useStepperState({
         return null;
       }
 
-      const topicPool = await ensureExamTopicPool();
-      selectedTopics = getQuarterTopics(
-        topicPool,
-        state.selectedQuarter,
-        state.duration === Duration.LONG ? 4 : 3,
+      const quarterAvailability =
+        state.examQuarterAvailability.length > 0
+          ? state.examQuarterAvailability
+          : await ensureQuarterAvailability();
+      const selectedQuarter = quarterAvailability.find(
+        (quarter) => quarter.quarterKey === state.selectedQuarter,
       );
+
+      if (!selectedQuarter?.isSelectable) {
+        setInlineError(t("ExamGeneration.validation.quarterRequired"));
+        return null;
+      }
+
+      selectedTopics = selectedQuarter.selectedTopics;
+      topicSelections = selectedQuarter.topicSelections;
     }
 
     if (state.examType === ExamType.TEST) {
@@ -393,22 +680,30 @@ export function useStepperState({
         state.subjectTopics.length > 0
           ? state.subjectTopics
           : await getTopicsForSubject(state.selectedSubject);
-
-      selectedTopics = topics.filter(
+      const selectedTopic = topics.find(
         (topic) => topic.topicId === state.selectedTopicId,
       );
+
+      if (!selectedTopic?.isSelectable) {
+        setInlineError(t("ExamGeneration.validation.topicRequired"));
+        return null;
+      }
+
+      selectedTopics = [selectedTopic];
+      topicSelections = [
+        {
+          topicId: selectedTopic.topicId,
+          numQuestions: selectedTopic.requiredQuestionCount,
+          difficulty: state.difficulty,
+        },
+      ];
     }
 
-    if (selectedTopics.length === 0) {
+    if (selectedTopics.length === 0 || topicSelections.length === 0) {
       setInlineError(t("ExamGeneration.validation.noTopicsAvailable"));
       return null;
     }
 
-    const topicSelections = buildTopicSelections(
-      selectedTopics,
-      state.difficulty,
-      state.duration,
-    );
     const fingerprint = createFingerprint({
       difficulty: state.difficulty,
       duration: state.duration,
@@ -662,25 +957,43 @@ export function useStepperState({
     }
   }
 
+  const selectedTopicRecord = state.subjectTopics.find(
+    (topic) => topic.topicId === state.selectedTopicId,
+  );
+  const selectedQuarterRecord = state.examQuarterAvailability.find(
+    (quarter) => quarter.quarterKey === state.selectedQuarter,
+  );
+  const canGenerate =
+    Boolean(selectedStudent && state.difficulty && state.duration) &&
+    (state.examType === ExamType.TEST
+      ? Boolean(
+          state.selectedSubject &&
+            state.selectedTopicId &&
+            selectedTopicRecord?.isSelectable,
+        )
+      : Boolean(state.selectedQuarter && selectedQuarterRecord?.isSelectable));
+
   return {
     currentStep: state.currentStep,
     draftExam: state.draftExam,
     hasDownloaded: state.hasDownloaded,
+    canGenerate,
     inlineError: state.inlineError,
     isConfirming: state.isConfirming,
     isDownloading: state.isDownloading,
-    isExamTopicsLoading: state.isExamTopicsLoading,
+    isQuarterAvailabilityLoading: state.isQuarterAvailabilityLoading,
     isGenerating: state.isGenerating,
+    isSubjectCatalogLoading: state.isSubjectCatalogLoading,
     isSubjectLoading: state.isSubjectLoading,
     selectedStudent,
-    selectedTopic: state.subjectTopics.find(
-      (topic) => topic.topicId === state.selectedTopicId,
-    ),
+    selectedTopic: selectedTopicRecord,
+    selectedQuarterAvailability: selectedQuarterRecord,
     selectedTopicsForDraft: state.selectedTopicsForDraft,
     state,
     stepCount: STEP_COUNT,
     stepLabels,
-    subjectOptions: [...TEST_SUBJECTS],
+    examQuarterAvailability: state.examQuarterAvailability,
+    subjectOptions: state.subjectCatalog,
     subjectTopics: state.subjectTopics,
     actions: {
       clearInlineError: () => setInlineError(undefined),
@@ -724,14 +1037,19 @@ export function useStepperState({
             return;
           }
 
-          if (state.examType === ExamType.EXAM && !state.selectedQuarter) {
+          if (
+            state.examType === ExamType.EXAM &&
+            (!state.selectedQuarter || !selectedQuarterRecord?.isSelectable)
+          ) {
             setInlineError(t("ExamGeneration.validation.quarterRequired"));
             return;
           }
 
           if (
             state.examType === ExamType.TEST &&
-            (!state.selectedSubject || !state.selectedTopicId)
+            (!state.selectedSubject ||
+              !state.selectedTopicId ||
+              !selectedTopicRecord?.isSelectable)
           ) {
             setInlineError(t("ExamGeneration.validation.topicRequired"));
             return;
@@ -758,11 +1076,13 @@ export function useStepperState({
             currentStep: 0,
             difficulty: DifficultyLevel.MEDIUM,
             duration: Duration.SHORT,
+            subjectCatalog: [],
             subjectTopics: [],
-            examTopicPool: [],
+            examQuarterAvailability: [],
             selectedTopicsForDraft: [],
+            isSubjectCatalogLoading: false,
             isSubjectLoading: false,
-            isExamTopicsLoading: false,
+            isQuarterAvailabilityLoading: false,
             isGenerating: false,
             isConfirming: false,
             isDownloading: false,
@@ -771,12 +1091,12 @@ export function useStepperState({
         });
       },
       selectExamType: (examType: ExamType) => {
-        markDraftDirty();
         setState((current) => ({
-          ...current,
+          ...clearDraftInState(current),
           currentStep: Math.max(current.currentStep, 1),
           examType,
-          examTopicPool: [],
+          examQuarterAvailability:
+            examType === ExamType.EXAM ? current.examQuarterAvailability : [],
           inlineError: undefined,
           selectedQuarter:
             examType === ExamType.EXAM ? current.selectedQuarter : undefined,
@@ -784,68 +1104,152 @@ export function useStepperState({
             examType === ExamType.TEST ? current.selectedSubject : undefined,
           selectedTopicId:
             examType === ExamType.TEST ? current.selectedTopicId : undefined,
-          selectedTopicsForDraft: [],
           subjectTopics:
             examType === ExamType.TEST ? current.subjectTopics : [],
         }));
 
-        if (examType === ExamType.EXAM) {
-          void ensureExamTopicPool();
+        if (selectedStudent && state.difficulty && state.duration) {
+          if (examType === ExamType.EXAM) {
+            void refreshQuarterAvailability({
+              studentId: selectedStudent.studentId,
+              grade: selectedStudent.grade,
+              difficulty: state.difficulty,
+              duration: state.duration,
+              selectedQuarter: state.selectedQuarter,
+            });
+          }
+
+          if (examType === ExamType.TEST) {
+            void refreshTestAvailability({
+              studentId: selectedStudent.studentId,
+              grade: selectedStudent.grade,
+              difficulty: state.difficulty,
+              duration: state.duration,
+              selectedSubject: state.selectedSubject,
+              selectedTopicId: state.selectedTopicId,
+            });
+          }
         }
       },
       selectQuarter: (quarter: ExamQuarter) => {
-        markDraftDirty();
         setState((current) => ({
-          ...current,
+          ...clearDraftInState(current),
           inlineError: undefined,
           selectedQuarter: quarter,
         }));
       },
       selectStudent: (studentId: string) => {
+        const nextStudent = students.find(
+          (student) => student.studentId === studentId,
+        );
+
         resetDraftState();
         setState((current) => ({
           ...current,
-          examTopicPool: [],
+          examQuarterAvailability: [],
           inlineError: undefined,
+          selectedQuarter: undefined,
           selectedSubject: undefined,
           selectedTopicId: undefined,
           studentId,
+          subjectCatalog: [],
           subjectTopics: [],
         }));
+
+        if (nextStudent && state.difficulty && state.duration) {
+          void ensureSubjectCatalog({
+            studentId: nextStudent.studentId,
+            grade: nextStudent.grade,
+            difficulty: state.difficulty,
+            duration: state.duration,
+          });
+
+          if (state.examType === ExamType.EXAM) {
+            void ensureQuarterAvailability({
+              studentId: nextStudent.studentId,
+              grade: nextStudent.grade,
+              difficulty: state.difficulty,
+              duration: state.duration,
+            });
+          }
+        }
       },
       selectSubject: (subject: string) => {
-        markDraftDirty();
+        const nextSubject = subject || undefined;
         setState((current) => ({
-          ...current,
+          ...clearDraftInState(current),
           inlineError: undefined,
-          selectedSubject: subject,
+          selectedSubject: nextSubject,
           selectedTopicId: undefined,
+          subjectTopics: [],
         }));
-        void getTopicsForSubject(subject);
+
+        if (nextSubject) {
+          void getTopicsForSubject(nextSubject);
+        }
       },
       selectTopicId: (topicId: string) => {
-        markDraftDirty();
         setState((current) => ({
-          ...current,
+          ...clearDraftInState(current),
           inlineError: undefined,
-          selectedTopicId: topicId,
+          selectedTopicId: topicId || undefined,
         }));
       },
       setDifficulty: (difficulty: DifficultyLevel) => {
-        markDraftDirty();
         setState((current) => ({
-          ...current,
+          ...clearDraftInState(current),
           difficulty,
           inlineError: undefined,
         }));
+
+        if (selectedStudent && state.duration) {
+          if (state.examType === ExamType.EXAM) {
+            void refreshQuarterAvailability({
+              studentId: selectedStudent.studentId,
+              grade: selectedStudent.grade,
+              difficulty,
+              duration: state.duration,
+              selectedQuarter: state.selectedQuarter,
+            });
+          } else {
+            void refreshTestAvailability({
+              studentId: selectedStudent.studentId,
+              grade: selectedStudent.grade,
+              difficulty,
+              duration: state.duration,
+              selectedSubject: state.selectedSubject,
+              selectedTopicId: state.selectedTopicId,
+            });
+          }
+        }
       },
       setDuration: (duration: Duration) => {
-        markDraftDirty();
         setState((current) => ({
-          ...current,
+          ...clearDraftInState(current),
           duration,
           inlineError: undefined,
         }));
+
+        if (selectedStudent && state.difficulty) {
+          if (state.examType === ExamType.EXAM) {
+            void refreshQuarterAvailability({
+              studentId: selectedStudent.studentId,
+              grade: selectedStudent.grade,
+              difficulty: state.difficulty,
+              duration,
+              selectedQuarter: state.selectedQuarter,
+            });
+          } else {
+            void refreshTestAvailability({
+              studentId: selectedStudent.studentId,
+              grade: selectedStudent.grade,
+              difficulty: state.difficulty,
+              duration,
+              selectedSubject: state.selectedSubject,
+              selectedTopicId: state.selectedTopicId,
+            });
+          }
+        }
       },
     },
   };

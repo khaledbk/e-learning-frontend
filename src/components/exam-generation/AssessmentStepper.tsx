@@ -26,14 +26,17 @@ export function AssessmentStepper({
   const t = getTranslator(lang);
   const {
     actions,
+    canGenerate,
     currentStep,
     draftExam,
+    examQuarterAvailability,
     hasDownloaded,
     inlineError,
     isConfirming,
     isDownloading,
-    isExamTopicsLoading,
     isGenerating,
+    isQuarterAvailabilityLoading,
+    isSubjectCatalogLoading,
     isSubjectLoading,
     selectedStudent,
     selectedTopicsForDraft,
@@ -173,7 +176,9 @@ export function AssessmentStepper({
           {currentStep === 1 ? (
             <SelectExamTypeStep
               examType={state.examType}
-              isExamTopicsLoading={isExamTopicsLoading}
+              examQuarterAvailability={examQuarterAvailability}
+              isQuarterAvailabilityLoading={isQuarterAvailabilityLoading}
+              isSubjectCatalogLoading={isSubjectCatalogLoading}
               isSubjectLoading={isSubjectLoading}
               lang={lang}
               onBack={actions.goBack}
@@ -192,6 +197,7 @@ export function AssessmentStepper({
 
           {currentStep === 2 ? (
             <ConfigureStep
+              canGenerate={canGenerate}
               difficulty={state.difficulty}
               duration={state.duration}
               examType={state.examType}

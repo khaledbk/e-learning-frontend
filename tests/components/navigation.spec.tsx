@@ -60,7 +60,7 @@ describe("Navigation", () => {
               },
             ],
             parent: {
-              parentId: parentId("parent-123"),
+              parentId: parentId("018f77f7-b5de-79ce-95d5-1c7a34d59654"),
               email: email("parent@example.com"),
               firstName: "Ariane",
               lastName: "Tremblay",

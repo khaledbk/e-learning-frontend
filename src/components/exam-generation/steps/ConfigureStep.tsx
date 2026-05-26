@@ -36,6 +36,7 @@ interface ConfigureStepProps {
   examType?: ExamType;
   difficulty?: DifficultyLevel;
   duration?: Duration;
+  canGenerate: boolean;
   hasDraft: boolean;
   isGenerating: boolean;
   onBack: () => void;
@@ -45,6 +46,7 @@ interface ConfigureStepProps {
 }
 
 export function ConfigureStep({
+  canGenerate,
   difficulty,
   duration,
   examType,
@@ -152,7 +154,7 @@ export function ConfigureStep({
         <button
           type="button"
           onClick={onGenerate}
-          disabled={isGenerating}
+          disabled={!canGenerate || isGenerating}
           className="min-h-[44px] rounded-full bg-teal-700 px-6 py-3 font-body text-sm font-semibold text-white shadow-card-lg transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isGenerating

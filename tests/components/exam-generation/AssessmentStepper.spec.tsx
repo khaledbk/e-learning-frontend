@@ -15,8 +15,9 @@ import { AssessmentStepper } from "@/components/exam-generation/AssessmentSteppe
 import {
   CONFIRM_EXAM_MUTATION,
   GENERATE_EXAM_DRAFT_MUTATION,
+  GET_EXAM_QUARTER_AVAILABILITY_BY_GRADE_AND_REGION_QUERY,
+  GET_SUBJECT_CATALOG_BY_GRADE_AND_REGION_QUERY,
   GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY,
-  RECONFIGURE_AND_REGENERATE_MUTATION,
 } from "@/lib/exam-generation/graphql";
 
 jest.mock("@/lib/exam-generation/idempotency", () => ({
@@ -50,31 +51,206 @@ const session = {
   },
 };
 
-const topicQueryMock = {
-  request: {
-    query: GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY,
-    variables: {
-      grade: 4,
-      region: Region.QC,
-      subject: "Mathématiques",
+function buildSubjectCatalogMock(input?: {
+  grade?: number;
+  difficulty?: DifficultyLevel;
+  duration?: Duration;
+  subjects?: readonly Record<string, unknown>[];
+}) {
+  return {
+    request: {
+      query: GET_SUBJECT_CATALOG_BY_GRADE_AND_REGION_QUERY,
+      variables: {
+        grade: input?.grade ?? 4,
+        region: Region.QC,
+        difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+        duration: input?.duration ?? Duration.SHORT,
+      },
     },
-  },
-  result: {
-    data: {
-      getTopicsByGradeAndSubject: [
-        {
-          topicId: "topic-math-fractions",
-          nameEn: "Fractions",
-          nameFr: "Fractions",
-          gradeLevels: [4],
-          subject: "Mathématiques",
-          region: Region.QC,
-          parentTopicId: null,
-        },
-      ],
+    result: {
+      data: {
+        getSubjectCatalogByGradeAndRegion:
+          input?.subjects ?? [
+            {
+              subject: "Mathématiques",
+              nameEn: "Mathematics",
+              nameFr: "Mathématiques",
+              availableTopicCount: 1,
+              availableQuestionCount: 6,
+              isSelectable: true,
+              isExamEligible: true,
+              hasInferredCoverage: false,
+            },
+            {
+              subject: "Éducation physique et à la santé",
+              nameEn: "Health and Physical Education",
+              nameFr: "Éducation physique et à la santé",
+              availableTopicCount: 0,
+              availableQuestionCount: 0,
+              isSelectable: false,
+              isExamEligible: false,
+              hasInferredCoverage: false,
+            },
+          ],
+      },
     },
-  },
-};
+  };
+}
+
+function buildTopicQueryMock(input?: {
+  grade?: number;
+  subject?: string;
+  difficulty?: DifficultyLevel;
+  duration?: Duration;
+  topics?: readonly Record<string, unknown>[];
+}) {
+  return {
+    request: {
+      query: GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY,
+      variables: {
+        grade: input?.grade ?? 4,
+        region: Region.QC,
+        subject: input?.subject ?? "Mathématiques",
+        difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+        duration: input?.duration ?? Duration.SHORT,
+      },
+    },
+    result: {
+      data: {
+        getTopicsByGradeAndSubject:
+          input?.topics ?? [
+            {
+              topicId: "topic-math-fractions",
+              nameEn: "Fractions",
+              nameFr: "Fractions",
+              gradeLevels: [4],
+              subject: "Mathématiques",
+              region: Region.QC,
+              parentTopicId: "topic-math-root",
+              availableQuestionCount: 6,
+              requiredQuestionCount: 6,
+              isSelectable: true,
+              hasInferredCoverage: false,
+            },
+          ],
+      },
+    },
+  };
+}
+
+function buildQuarterAvailabilityMock(input?: {
+  grade?: number;
+  difficulty?: DifficultyLevel;
+  duration?: Duration;
+  quarters?: readonly Record<string, unknown>[];
+}) {
+  return {
+    request: {
+      query: GET_EXAM_QUARTER_AVAILABILITY_BY_GRADE_AND_REGION_QUERY,
+      variables: {
+        grade: input?.grade ?? 4,
+        region: Region.QC,
+        difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+        duration: input?.duration ?? Duration.SHORT,
+      },
+    },
+    result: {
+      data: {
+        getExamQuarterAvailabilityByGradeAndRegion:
+          input?.quarters ?? [
+            {
+              quarterKey: "Q1",
+              isSelectable: true,
+              qualifyingTopicCount: 3,
+              requiredTopicCount: 3,
+              selectedTopics: [
+                {
+                  topicId: "quarter-q1-topic-1",
+                  nameEn: "Numbers",
+                  nameFr: "Nombres",
+                  gradeLevels: [4],
+                  subject: "Mathématiques",
+                  region: Region.QC,
+                  parentTopicId: "topic-math-root",
+                  availableQuestionCount: 4,
+                  requiredQuestionCount: 0,
+                  isSelectable: true,
+                  hasInferredCoverage: false,
+                },
+                {
+                  topicId: "quarter-q1-topic-2",
+                  nameEn: "Measurement",
+                  nameFr: "Mesure",
+                  gradeLevels: [4],
+                  subject: "Mathématiques",
+                  region: Region.QC,
+                  parentTopicId: "topic-math-root",
+                  availableQuestionCount: 4,
+                  requiredQuestionCount: 0,
+                  isSelectable: true,
+                  hasInferredCoverage: false,
+                },
+                {
+                  topicId: "quarter-q1-topic-3",
+                  nameEn: "Geometry",
+                  nameFr: "Géométrie",
+                  gradeLevels: [4],
+                  subject: "Mathématiques",
+                  region: Region.QC,
+                  parentTopicId: "topic-math-root",
+                  availableQuestionCount: 4,
+                  requiredQuestionCount: 0,
+                  isSelectable: true,
+                  hasInferredCoverage: false,
+                },
+              ],
+              topicSelections: [
+                {
+                  topicId: "quarter-q1-topic-1",
+                  numQuestions: 2,
+                  difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+                },
+                {
+                  topicId: "quarter-q1-topic-2",
+                  numQuestions: 2,
+                  difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+                },
+                {
+                  topicId: "quarter-q1-topic-3",
+                  numQuestions: 2,
+                  difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+                },
+              ],
+            },
+            {
+              quarterKey: "Q2",
+              isSelectable: false,
+              qualifyingTopicCount: 1,
+              requiredTopicCount: 3,
+              selectedTopics: [],
+              topicSelections: [],
+            },
+            {
+              quarterKey: "Q3",
+              isSelectable: false,
+              qualifyingTopicCount: 0,
+              requiredTopicCount: 3,
+              selectedTopics: [],
+              topicSelections: [],
+            },
+            {
+              quarterKey: "Q4",
+              isSelectable: false,
+              qualifyingTopicCount: 0,
+              requiredTopicCount: 3,
+              selectedTopics: [],
+              topicSelections: [],
+            },
+          ],
+      },
+    },
+  };
+}
 
 function buildExamResult(overrides: Partial<Record<string, unknown>> = {}) {
   return {
@@ -109,43 +285,11 @@ function buildExamResult(overrides: Partial<Record<string, unknown>> = {}) {
           type: QuestionType.MULTIPLE_CHOICE,
           difficulty: DifficultyLevel.MEDIUM,
           duration: Duration.SHORT,
-          textFr: "Quelle fraction correspond a la figure ?",
+          textFr: "Quelle fraction correspond à la figure ?",
           textEn: "Which fraction matches the figure?",
           optionsFr: ["1/2", "1/3", "1/4"],
           optionsEn: ["1/2", "1/3", "1/4"],
           correctAnswerIndex: 0,
-        },
-      },
-      {
-        questionId: "question-2",
-        orderInExam: 2,
-        question: {
-          questionId: "question-2",
-          topicId: "topic-math-fractions",
-          type: QuestionType.MULTIPLE_CHOICE,
-          difficulty: DifficultyLevel.MEDIUM,
-          duration: Duration.SHORT,
-          textFr: "Combien vaut un quart ?",
-          textEn: "How much is one quarter?",
-          optionsFr: ["25%", "50%", "75%"],
-          optionsEn: ["25%", "50%", "75%"],
-          correctAnswerIndex: 0,
-        },
-      },
-      {
-        questionId: "question-3",
-        orderInExam: 3,
-        question: {
-          questionId: "question-3",
-          topicId: "topic-math-fractions",
-          type: QuestionType.MULTIPLE_CHOICE,
-          difficulty: DifficultyLevel.MEDIUM,
-          duration: Duration.SHORT,
-          textFr: "Quelle fraction est la plus grande ?",
-          textEn: "Which fraction is the largest?",
-          optionsFr: ["1/5", "1/4", "1/3"],
-          optionsEn: ["1/5", "1/4", "1/3"],
-          correctAnswerIndex: 2,
         },
       },
     ],
@@ -153,18 +297,87 @@ function buildExamResult(overrides: Partial<Record<string, unknown>> = {}) {
   };
 }
 
-function renderStepper(mocks: readonly unknown[]) {
+function buildGenerateMock() {
+  return {
+    request: {
+      query: GENERATE_EXAM_DRAFT_MUTATION,
+      variables: {
+        input: {
+          studentId: "student-123",
+          idempotencyKey: "a".repeat(64),
+          config: {
+            examType: ExamType.TEST,
+            duration: Duration.SHORT,
+            topicSelections: [
+              {
+                topicId: "topic-math-fractions",
+                numQuestions: 6,
+                difficulty: DifficultyLevel.MEDIUM,
+              },
+            ],
+          },
+        },
+      },
+    },
+    result: {
+      data: {
+        generateExamDraft: {
+          exam: buildExamResult(),
+        },
+      },
+    },
+  };
+}
+
+function buildConfirmMock() {
+  return {
+    request: {
+      query: CONFIRM_EXAM_MUTATION,
+      variables: {
+        input: {
+          examId: "018f77f8-9b08-7bbf-bd0a-2285ec4878a1",
+        },
+      },
+    },
+    result: {
+      data: {
+        confirmExam: {
+          exam: buildExamResult({
+            status: ExamStatus.CONFIRMED,
+            confirmedAt: "2026-05-24T10:03:00.000Z",
+            mockPdfUrl:
+              "/exams/018f77f8-9b08-7bbf-bd0a-2285ec4878a1/download-mock-pdf",
+          }),
+        },
+      },
+    },
+  };
+}
+
+function renderStepper(
+  mocks: readonly unknown[],
+  sessionOverride: typeof session = session,
+) {
   return render(
     <MockedProvider mocks={mocks} addTypename={false}>
-      <AssessmentStepper lang="fr" session={session} />
+      <AssessmentStepper lang="fr" session={sessionOverride} />
     </MockedProvider>,
   );
 }
 
-async function generateMathDraft() {
+async function openTypeStep() {
   fireEvent.click(screen.getByRole("button", { name: /camille/i }));
   fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
+}
+
+async function chooseMathTestTheme() {
   fireEvent.click(screen.getByRole("button", { name: /^test$/i }));
+
+  await waitFor(() => {
+    expect(
+      screen.getByRole("option", { name: /mathématiques/i }),
+    ).toBeInTheDocument();
+  });
 
   fireEvent.change(screen.getByLabelText(/matière/i), {
     target: { value: "Mathématiques" },
@@ -176,13 +389,15 @@ async function generateMathDraft() {
     ).toBeInTheDocument();
   });
 
-  fireEvent.change(screen.getByLabelText(/leçon/i), {
+  fireEvent.change(screen.getByLabelText(/thème/i), {
     target: { value: "topic-math-fractions" },
   });
+}
+
+async function reachConfigureStep() {
+  await openTypeStep();
+  await chooseMathTestTheme();
   fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
-  fireEvent.click(
-    screen.getByRole("button", { name: /générer le brouillon/i }),
-  );
 }
 
 describe("AssessmentStepper", () => {
@@ -201,208 +416,376 @@ describe("AssessmentStepper", () => {
     ).toBeInTheDocument();
   });
 
-  it("generates a draft for a test selection and shows the review step", async () => {
-    const generateMock = {
-      request: {
-        query: GENERATE_EXAM_DRAFT_MUTATION,
-        variables: {
-          input: {
-            studentId: "student-123",
-            idempotencyKey: "a".repeat(64),
-            config: {
-              examType: ExamType.TEST,
-              duration: Duration.SHORT,
-              topicSelections: [
-                {
-                  topicId: "topic-math-fractions",
-                  numQuestions: 6,
-                  difficulty: DifficultyLevel.MEDIUM,
-                },
-              ],
-            },
-          },
-        },
-      },
-      result: {
-        data: {
-          generateExamDraft: {
-            exam: buildExamResult(),
-          },
-        },
-      },
-    };
+  it("renders disabled subjects from the backend-driven catalog", async () => {
+    renderStepper([buildSubjectCatalogMock()]);
 
-    renderStepper([topicQueryMock, generateMock]);
-
-    await generateMathDraft();
-
-    await waitFor(() => {
-      expect(screen.getByText(/relisez le brouillon/i)).toBeInTheDocument();
-    });
-
-    expect(
-      screen.getByText(/quelle fraction correspond a la figure/i),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /reconfigurer/i }),
-    ).toBeInTheDocument();
-  });
-
-  it("reconfigures the draft and refreshes the preview", async () => {
-    const initialGenerateMock = {
-      request: {
-        query: GENERATE_EXAM_DRAFT_MUTATION,
-        variables: {
-          input: {
-            studentId: "student-123",
-            idempotencyKey: "a".repeat(64),
-            config: {
-              examType: ExamType.TEST,
-              duration: Duration.SHORT,
-              topicSelections: [
-                {
-                  topicId: "topic-math-fractions",
-                  numQuestions: 6,
-                  difficulty: DifficultyLevel.MEDIUM,
-                },
-              ],
-            },
-          },
-        },
-      },
-      result: {
-        data: {
-          generateExamDraft: {
-            exam: buildExamResult(),
-          },
-        },
-      },
-    };
-    const reconfigureMock = {
-      request: {
-        query: RECONFIGURE_AND_REGENERATE_MUTATION,
-        variables: {
-          input: {
-            examId: "018f77f8-9b08-7bbf-bd0a-2285ec4878a1",
-            idempotencyKey: "a".repeat(64),
-            config: {
-              examType: ExamType.TEST,
-              duration: Duration.SHORT,
-              topicSelections: [
-                {
-                  topicId: "topic-math-fractions",
-                  numQuestions: 6,
-                  difficulty: DifficultyLevel.HARD,
-                },
-              ],
-            },
-          },
-        },
-      },
-      result: {
-        data: {
-          reconfigureAndRegenerate: {
-            exam: buildExamResult({
-              draftQuestions: [
-                {
-                  questionId: "question-99",
-                  orderInExam: 1,
-                  question: {
-                    questionId: "question-99",
-                    topicId: "topic-math-fractions",
-                    type: QuestionType.MULTIPLE_CHOICE,
-                    difficulty: DifficultyLevel.HARD,
-                    duration: Duration.SHORT,
-                    textFr: "Nouvelle question difficile",
-                    textEn: "New difficult question",
-                    optionsFr: ["A", "B", "C"],
-                    optionsEn: ["A", "B", "C"],
-                    correctAnswerIndex: 1,
-                  },
-                },
-              ],
-            }),
-          },
-        },
-      },
-    };
-
-    renderStepper([topicQueryMock, initialGenerateMock, reconfigureMock]);
-
-    await generateMathDraft();
-    await waitFor(() => {
-      expect(screen.getByText(/relisez le brouillon/i)).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /reconfigurer/i }));
-    fireEvent.click(screen.getByRole("button", { name: /difficile/i }));
-    fireEvent.click(
-      screen.getByRole("button", { name: /régénérer le brouillon/i }),
-    );
+    await openTypeStep();
+    fireEvent.click(screen.getByRole("button", { name: /^test$/i }));
 
     await waitFor(() => {
       expect(
-        screen.getByText(/nouvelle question difficile/i),
+        screen.getByRole("option", {
+          name: /éducation physique et à la santé/i,
+        }),
+      ).toBeDisabled();
+    });
+  });
+
+  it("shows an empty-state message when no subject is selectable", async () => {
+    renderStepper([
+      buildSubjectCatalogMock({
+        subjects: [
+          {
+            subject: "Mathématiques",
+            nameEn: "Mathematics",
+            nameFr: "Mathématiques",
+            availableTopicCount: 0,
+            availableQuestionCount: 4,
+            isSelectable: false,
+            isExamEligible: true,
+            hasInferredCoverage: false,
+          },
+          {
+            subject: "Français",
+            nameEn: "French",
+            nameFr: "Français",
+            availableTopicCount: 0,
+            availableQuestionCount: 5,
+            isSelectable: false,
+            isExamEligible: true,
+            hasInferredCoverage: false,
+          },
+        ],
+      }),
+    ]);
+
+    await openTypeStep();
+    fireEvent.click(screen.getByRole("button", { name: /^test$/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/aucune matière ne répond encore à cette configuration/i),
       ).toBeInTheDocument();
     });
   });
 
-  it("confirms the draft and downloads the mock PDF", async () => {
-    const generateMock = {
-      request: {
-        query: GENERATE_EXAM_DRAFT_MUTATION,
-        variables: {
-          input: {
-            studentId: "student-123",
-            idempotencyKey: "a".repeat(64),
-            config: {
-              examType: ExamType.TEST,
-              duration: Duration.SHORT,
+  it("generates a draft for a selectable test path and shows the review step", async () => {
+    renderStepper([
+      buildSubjectCatalogMock(),
+      buildTopicQueryMock(),
+      buildGenerateMock(),
+    ]);
+
+    await reachConfigureStep();
+    fireEvent.click(
+      screen.getByRole("button", { name: /générer le brouillon/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/relisez le brouillon/i)).toBeInTheDocument();
+    });
+
+    expect(
+      screen.getByText(/quelle fraction correspond à la figure/i),
+    ).toBeInTheDocument();
+  });
+
+  it("changing duration invalidates an undersized topic and blocks generation", async () => {
+    renderStepper([
+      buildSubjectCatalogMock(),
+      buildTopicQueryMock(),
+      buildSubjectCatalogMock({
+        duration: Duration.LONG,
+        subjects: [
+          {
+            subject: "Mathématiques",
+            nameEn: "Mathematics",
+            nameFr: "Mathématiques",
+            availableTopicCount: 0,
+            availableQuestionCount: 6,
+            isSelectable: false,
+            isExamEligible: true,
+            hasInferredCoverage: false,
+          },
+        ],
+      }),
+    ]);
+
+    await reachConfigureStep();
+
+    expect(
+      screen.getByRole("button", { name: /générer le brouillon/i }),
+    ).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /longue/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          /la sélection précédente n'est plus disponible pour cette difficulté ou cette durée/i,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    expect(
+      screen.getByRole("button", { name: /générer le brouillon/i }),
+    ).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /retour/i }));
+
+    await waitFor(() => {
+      expect(
+        (screen.getByLabelText(/matière/i) as HTMLSelectElement).value,
+      ).toBe("");
+      expect(
+        (screen.getByLabelText(/thème/i) as HTMLSelectElement).value,
+      ).toBe("");
+    });
+  });
+
+  it("changing difficulty clears a previously selected topic that is no longer selectable", async () => {
+    renderStepper([
+      buildSubjectCatalogMock(),
+      buildTopicQueryMock(),
+      buildSubjectCatalogMock({
+        difficulty: DifficultyLevel.HARD,
+        subjects: [
+          {
+            subject: "Mathématiques",
+            nameEn: "Mathematics",
+            nameFr: "Mathématiques",
+            availableTopicCount: 1,
+            availableQuestionCount: 4,
+            isSelectable: true,
+            isExamEligible: true,
+            hasInferredCoverage: false,
+          },
+        ],
+      }),
+      buildTopicQueryMock({
+        difficulty: DifficultyLevel.HARD,
+        topics: [
+          {
+            topicId: "topic-math-fractions",
+            nameEn: "Fractions",
+            nameFr: "Fractions",
+            gradeLevels: [4],
+            subject: "Mathématiques",
+            region: Region.QC,
+            parentTopicId: "topic-math-root",
+            availableQuestionCount: 4,
+            requiredQuestionCount: 6,
+            isSelectable: false,
+            hasInferredCoverage: false,
+          },
+        ],
+      }),
+    ]);
+
+    await reachConfigureStep();
+    fireEvent.click(screen.getByRole("button", { name: /difficile/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          /la sélection précédente n'est plus disponible pour cette difficulté ou cette durée/i,
+        ),
+      ).toBeInTheDocument();
+    });
+
+    expect(
+      screen.getByRole("button", { name: /générer le brouillon/i }),
+    ).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /retour/i }));
+
+    await waitFor(() => {
+      expect(
+        (screen.getByLabelText(/matière/i) as HTMLSelectElement).value,
+      ).toBe("Mathématiques");
+      expect(
+        (screen.getByLabelText(/thème/i) as HTMLSelectElement).value,
+      ).toBe("");
+    });
+  });
+
+  it("disables non-qualifying exam quarters from the backend availability query", async () => {
+    renderStepper([
+      buildSubjectCatalogMock(),
+      buildQuarterAvailabilityMock(),
+    ]);
+
+    await openTypeStep();
+    fireEvent.click(screen.getByRole("button", { name: /^examen$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^t2$/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /^t1$/i })).toBeEnabled();
+    });
+  });
+
+  it("refreshes quarter availability when the parent switches students in exam mode", async () => {
+    const multiStudentSession = {
+      ...session,
+      studentCount: 2,
+      students: [
+        ...session.students,
+        {
+          studentId: "student-456",
+          name: "Lyna",
+          dob: new Date("2015-09-01"),
+          grade: 5,
+        },
+      ],
+    };
+
+    renderStepper(
+      [
+        buildSubjectCatalogMock({ grade: 4 }),
+        buildQuarterAvailabilityMock({ grade: 4 }),
+        buildSubjectCatalogMock({
+          grade: 5,
+          subjects: [
+            {
+              subject: "Français",
+              nameEn: "French",
+              nameFr: "Français",
+              availableTopicCount: 0,
+              availableQuestionCount: 0,
+              isSelectable: false,
+              isExamEligible: true,
+              hasInferredCoverage: false,
+            },
+          ],
+        }),
+        buildQuarterAvailabilityMock({
+          grade: 5,
+          quarters: [
+            {
+              quarterKey: "Q1",
+              isSelectable: false,
+              qualifyingTopicCount: 0,
+              requiredTopicCount: 3,
+              selectedTopics: [],
+              topicSelections: [],
+            },
+            {
+              quarterKey: "Q2",
+              isSelectable: true,
+              qualifyingTopicCount: 3,
+              requiredTopicCount: 3,
+              selectedTopics: [
+                {
+                  topicId: "quarter-q2-topic-1",
+                  nameEn: "Reading",
+                  nameFr: "Lecture",
+                  gradeLevels: [5],
+                  subject: "Français",
+                  region: Region.QC,
+                  parentTopicId: "topic-fr-root",
+                  availableQuestionCount: 4,
+                  requiredQuestionCount: 0,
+                  isSelectable: true,
+                  hasInferredCoverage: false,
+                },
+                {
+                  topicId: "quarter-q2-topic-2",
+                  nameEn: "Writing",
+                  nameFr: "Écriture",
+                  gradeLevels: [5],
+                  subject: "Français",
+                  region: Region.QC,
+                  parentTopicId: "topic-fr-root",
+                  availableQuestionCount: 4,
+                  requiredQuestionCount: 0,
+                  isSelectable: true,
+                  hasInferredCoverage: false,
+                },
+                {
+                  topicId: "quarter-q2-topic-3",
+                  nameEn: "Grammar",
+                  nameFr: "Grammaire",
+                  gradeLevels: [5],
+                  subject: "Français",
+                  region: Region.QC,
+                  parentTopicId: "topic-fr-root",
+                  availableQuestionCount: 4,
+                  requiredQuestionCount: 0,
+                  isSelectable: true,
+                  hasInferredCoverage: false,
+                },
+              ],
               topicSelections: [
                 {
-                  topicId: "topic-math-fractions",
-                  numQuestions: 6,
+                  topicId: "quarter-q2-topic-1",
+                  numQuestions: 2,
+                  difficulty: DifficultyLevel.MEDIUM,
+                },
+                {
+                  topicId: "quarter-q2-topic-2",
+                  numQuestions: 2,
+                  difficulty: DifficultyLevel.MEDIUM,
+                },
+                {
+                  topicId: "quarter-q2-topic-3",
+                  numQuestions: 2,
                   difficulty: DifficultyLevel.MEDIUM,
                 },
               ],
             },
-          },
-        },
-      },
-      result: {
-        data: {
-          generateExamDraft: {
-            exam: buildExamResult(),
-          },
-        },
-      },
-    };
-    const confirmMock = {
-      request: {
-        query: CONFIRM_EXAM_MUTATION,
-        variables: {
-          input: {
-            examId: "018f77f8-9b08-7bbf-bd0a-2285ec4878a1",
-          },
-        },
-      },
-      result: {
-        data: {
-          confirmExam: {
-            exam: buildExamResult({
-              status: ExamStatus.CONFIRMED,
-              confirmedAt: "2026-05-24T10:03:00.000Z",
-              mockPdfUrl:
-                "/exams/018f77f8-9b08-7bbf-bd0a-2285ec4878a1/download-mock-pdf",
-            }),
-          },
-        },
-      },
-    };
+            {
+              quarterKey: "Q3",
+              isSelectable: false,
+              qualifyingTopicCount: 0,
+              requiredTopicCount: 3,
+              selectedTopics: [],
+              topicSelections: [],
+            },
+            {
+              quarterKey: "Q4",
+              isSelectable: false,
+              qualifyingTopicCount: 0,
+              requiredTopicCount: 3,
+              selectedTopics: [],
+              topicSelections: [],
+            },
+          ],
+        }),
+      ],
+      multiStudentSession,
+    );
 
-    renderStepper([topicQueryMock, generateMock, confirmMock]);
+    fireEvent.click(screen.getByRole("button", { name: /camille/i }));
+    fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^examen$/i }));
 
-    await generateMathDraft();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^t1$/i })).toBeEnabled();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /retour/i }));
+    fireEvent.click(screen.getByRole("button", { name: /lyna/i }));
+    fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^t1$/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /^t2$/i })).toBeEnabled();
+    });
+  });
+
+  it("confirms the draft and downloads the mock PDF", async () => {
+    renderStepper([
+      buildSubjectCatalogMock(),
+      buildTopicQueryMock(),
+      buildGenerateMock(),
+      buildConfirmMock(),
+    ]);
+
+    await reachConfigureStep();
+    fireEvent.click(
+      screen.getByRole("button", { name: /générer le brouillon/i }),
+    );
+
     await waitFor(() => {
       expect(
         screen.getByRole("button", { name: /passer à la confirmation/i }),

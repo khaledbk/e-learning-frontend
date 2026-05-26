@@ -27,6 +27,30 @@ export interface TopicRecord {
   subject: string;
   region: string;
   parentTopicId?: string | null;
+  availableQuestionCount: number;
+  requiredQuestionCount: number;
+  isSelectable: boolean;
+  hasInferredCoverage: boolean;
+}
+
+export interface SubjectCatalogRecord {
+  subject: string;
+  nameEn: string;
+  nameFr: string;
+  availableTopicCount: number;
+  availableQuestionCount: number;
+  isSelectable: boolean;
+  isExamEligible: boolean;
+  hasInferredCoverage: boolean;
+}
+
+export interface ExamQuarterAvailabilityRecord {
+  quarterKey: "Q1" | "Q2" | "Q3" | "Q4";
+  isSelectable: boolean;
+  qualifyingTopicCount: number;
+  requiredTopicCount: number;
+  selectedTopics: TopicRecord[];
+  topicSelections: TopicSelectionInput[];
 }
 
 export interface QuestionRecord {
@@ -87,6 +111,14 @@ export interface GetTopicsByGradeAndSubjectQueryData {
   getTopicsByGradeAndSubject: TopicRecord[];
 }
 
+export interface GetSubjectCatalogByGradeAndRegionQueryData {
+  getSubjectCatalogByGradeAndRegion: SubjectCatalogRecord[];
+}
+
+export interface GetExamQuarterAvailabilityByGradeAndRegionQueryData {
+  getExamQuarterAvailabilityByGradeAndRegion: ExamQuarterAvailabilityRecord[];
+}
+
 export interface GenerateExamDraftMutationVariables {
   input: {
     studentId: string;
@@ -127,6 +159,22 @@ export interface GetTopicsByGradeAndSubjectQueryVariables {
   grade: number;
   subject: string;
   region: string;
+  difficulty: DifficultyLevel;
+  duration: Duration;
+}
+
+export interface GetSubjectCatalogByGradeAndRegionQueryVariables {
+  grade: number;
+  region: string;
+  difficulty: DifficultyLevel;
+  duration: Duration;
+}
+
+export interface GetExamQuarterAvailabilityByGradeAndRegionQueryVariables {
+  grade: number;
+  region: string;
+  difficulty: DifficultyLevel;
+  duration: Duration;
 }
 
 export const EXAM_FIELDS_FRAGMENT = gql`
@@ -216,11 +264,15 @@ export const GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY = gql`
     $grade: Int!
     $subject: String!
     $region: String!
+    $difficulty: DifficultyLevel!
+    $duration: Duration!
   ) {
     getTopicsByGradeAndSubject(
       grade: $grade
       subject: $subject
       region: $region
+      difficulty: $difficulty
+      duration: $duration
     ) {
       topicId
       nameEn
@@ -229,6 +281,74 @@ export const GET_TOPICS_BY_GRADE_AND_SUBJECT_QUERY = gql`
       subject
       region
       parentTopicId
+      availableQuestionCount
+      requiredQuestionCount
+      isSelectable
+      hasInferredCoverage
+    }
+  }
+`;
+
+export const GET_SUBJECT_CATALOG_BY_GRADE_AND_REGION_QUERY = gql`
+  query GetSubjectCatalogByGradeAndRegion(
+    $grade: Int!
+    $region: String!
+    $difficulty: DifficultyLevel!
+    $duration: Duration!
+  ) {
+    getSubjectCatalogByGradeAndRegion(
+      grade: $grade
+      region: $region
+      difficulty: $difficulty
+      duration: $duration
+    ) {
+      subject
+      nameEn
+      nameFr
+      availableTopicCount
+      availableQuestionCount
+      isSelectable
+      isExamEligible
+      hasInferredCoverage
+    }
+  }
+`;
+
+export const GET_EXAM_QUARTER_AVAILABILITY_BY_GRADE_AND_REGION_QUERY = gql`
+  query GetExamQuarterAvailabilityByGradeAndRegion(
+    $grade: Int!
+    $region: String!
+    $difficulty: DifficultyLevel!
+    $duration: Duration!
+  ) {
+    getExamQuarterAvailabilityByGradeAndRegion(
+      grade: $grade
+      region: $region
+      difficulty: $difficulty
+      duration: $duration
+    ) {
+      quarterKey
+      isSelectable
+      qualifyingTopicCount
+      requiredTopicCount
+      selectedTopics {
+        topicId
+        nameEn
+        nameFr
+        gradeLevels
+        subject
+        region
+        parentTopicId
+        availableQuestionCount
+        requiredQuestionCount
+        isSelectable
+        hasInferredCoverage
+      }
+      topicSelections {
+        topicId
+        numQuestions
+        difficulty
+      }
     }
   }
 `;

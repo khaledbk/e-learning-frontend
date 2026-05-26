@@ -1,11 +1,11 @@
 import { ExamType } from "@e-learning/types";
-import {
-  EXAM_QUARTERS,
-  normalizeSubjectToKey,
-  type ExamQuarter,
-} from "@/lib/exam-generation/catalog";
+import { EXAM_QUARTERS, type ExamQuarter } from "@/lib/exam-generation/catalog";
 import { getTranslator, type AppLang } from "@/i18n";
-import type { TopicRecord } from "@/lib/exam-generation/graphql";
+import type {
+  ExamQuarterAvailabilityRecord,
+  SubjectCatalogRecord,
+  TopicRecord,
+} from "@/lib/exam-generation/graphql";
 
 interface SelectExamTypeStepProps {
   lang: AppLang;
@@ -13,10 +13,12 @@ interface SelectExamTypeStepProps {
   selectedQuarter?: ExamQuarter;
   selectedSubject?: string;
   selectedTopicId?: string;
-  subjectOptions: readonly string[];
+  examQuarterAvailability: readonly ExamQuarterAvailabilityRecord[];
+  subjectOptions: readonly SubjectCatalogRecord[];
   subjectTopics: readonly TopicRecord[];
+  isSubjectCatalogLoading: boolean;
   isSubjectLoading: boolean;
-  isExamTopicsLoading: boolean;
+  isQuarterAvailabilityLoading: boolean;
   onBack: () => void;
   onNext: () => void;
   onSelectExamType: (examType: ExamType) => void;
@@ -32,39 +34,12 @@ const QUARTER_LABEL_KEYS = {
   Q4: "ExamGeneration.quarters.Q4",
 } as const;
 
-const SUBJECT_LABEL_KEYS = {
-  anglais: "ExamGeneration.subjects.anglais",
-  arts: "ExamGeneration.subjects.arts",
-  education_physique_et_a_la_sante:
-    "ExamGeneration.subjects.education_physique_et_a_la_sante",
-  francais: "ExamGeneration.subjects.francais",
-  geographie_histoire_et_citoyennete:
-    "ExamGeneration.subjects.geographie_histoire_et_citoyennete",
-  mathematiques: "ExamGeneration.subjects.mathematiques",
-  science_et_technologie: "ExamGeneration.subjects.science_et_technologie",
-} as const;
-
-function isKnownSubjectKey(
-  key: string,
-): key is keyof typeof SUBJECT_LABEL_KEYS {
-  return key in SUBJECT_LABEL_KEYS;
-}
-
-function translateSubject(lang: AppLang, subject: string): string {
-  const t = getTranslator(lang);
-  const normalizedKey = normalizeSubjectToKey(subject);
-
-  if (!isKnownSubjectKey(normalizedKey)) {
-    return subject;
-  }
-
-  return t(SUBJECT_LABEL_KEYS[normalizedKey]);
-}
-
 export function SelectExamTypeStep({
   lang,
   examType,
-  isExamTopicsLoading,
+  examQuarterAvailability,
+  isQuarterAvailabilityLoading,
+  isSubjectCatalogLoading,
   isSubjectLoading,
   onBack,
   onNext,
@@ -79,8 +54,30 @@ export function SelectExamTypeStep({
   subjectTopics,
 }: SelectExamTypeStepProps) {
   const t = getTranslator(lang);
+  const quarterAvailabilityByKey = new Map(
+    examQuarterAvailability.map((quarter) => [quarter.quarterKey, quarter]),
+  );
+  const selectableSubjectCount = subjectOptions.filter(
+    (subject) => subject.isSelectable,
+  ).length;
+  const selectableTopics = subjectTopics.filter((topic) => topic.isSelectable);
+  const showEmptySubjectsState =
+    examType === ExamType.TEST &&
+    !isSubjectCatalogLoading &&
+    subjectOptions.length > 0 &&
+    selectableSubjectCount === 0;
   const showEmptyTopicsState =
-    Boolean(selectedSubject) && !isSubjectLoading && subjectTopics.length === 0;
+    Boolean(selectedSubject) &&
+    !isSubjectLoading &&
+    selectableTopics.length === 0;
+  const selectableQuarterCount = examQuarterAvailability.filter(
+    (quarter) => quarter.isSelectable,
+  ).length;
+  const showEmptyQuarterState =
+    examType === ExamType.EXAM &&
+    !isQuarterAvailabilityLoading &&
+    examQuarterAvailability.length > 0 &&
+    selectableQuarterCount === 0;
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-4">
@@ -131,25 +128,30 @@ export function SelectExamTypeStep({
               {t("ExamGeneration.steps.type.quarterLabel")}
             </p>
             <span className="font-body text-xs uppercase tracking-[0.18em] text-slate-500">
-              {isExamTopicsLoading
+              {isQuarterAvailabilityLoading
                 ? t("ExamGeneration.common.loading")
                 : t("ExamGeneration.steps.type.coreSubjects")}
             </span>
           </div>
           <div className="grid gap-2 sm:grid-cols-4">
             {EXAM_QUARTERS.map((quarter) => {
+              const quarterAvailability = quarterAvailabilityByKey.get(quarter);
               const isSelected = selectedQuarter === quarter;
+              const isSelectable = quarterAvailability?.isSelectable ?? false;
 
               return (
                 <button
                   key={quarter}
                   type="button"
                   aria-pressed={isSelected}
+                  disabled={!isSelectable || isQuarterAvailabilityLoading}
                   onClick={() => onSelectQuarter(quarter)}
                   className={`min-h-[44px] rounded-full border px-4 py-2 font-body text-sm font-semibold transition ${
                     isSelected
                       ? "border-teal-300 bg-teal-700 text-white"
-                      : "border-stone-200 bg-white text-slate-700 hover:border-teal-200 hover:text-teal-700"
+                      : isSelectable
+                        ? "border-stone-200 bg-white text-slate-700 hover:border-teal-200 hover:text-teal-700"
+                        : "border-stone-200 bg-stone-100 text-slate-400"
                   }`}
                 >
                   {t(QUARTER_LABEL_KEYS[quarter])}
@@ -157,6 +159,11 @@ export function SelectExamTypeStep({
               );
             })}
           </div>
+          {showEmptyQuarterState ? (
+            <p className="rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 font-body text-sm text-amber-700">
+              {t("ExamGeneration.validation.noQuartersAvailable")}
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -168,23 +175,30 @@ export function SelectExamTypeStep({
               aria-label={t("ExamGeneration.steps.type.subjectLabel")}
               value={selectedSubject ?? ""}
               onChange={(event) => onSelectSubject(event.target.value)}
+              disabled={isSubjectCatalogLoading}
               className="min-h-[44px] rounded-[18px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100"
             >
               <option value="">
-                {t("ExamGeneration.steps.type.subjectPlaceholder")}
+                {isSubjectCatalogLoading
+                  ? t("ExamGeneration.common.loading")
+                  : t("ExamGeneration.steps.type.subjectPlaceholder")}
               </option>
               {subjectOptions.map((subject) => (
-                <option key={subject} value={subject}>
-                  {translateSubject(lang, subject)}
+                <option
+                  key={subject.subject}
+                  value={subject.subject}
+                  disabled={!subject.isSelectable}
+                >
+                  {lang === "fr" ? subject.nameFr : subject.nameEn}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="grid gap-2 font-body text-sm font-semibold text-slate-700">
-            {t("ExamGeneration.steps.type.lessonLabel")}
+            {t("ExamGeneration.steps.type.themeLabel")}
             <select
-              aria-label={t("ExamGeneration.steps.type.lessonLabel")}
+              aria-label={t("ExamGeneration.steps.type.themeLabel")}
               value={selectedTopicId ?? ""}
               onChange={(event) => onSelectTopicId(event.target.value)}
               disabled={!selectedSubject || isSubjectLoading}
@@ -193,15 +207,25 @@ export function SelectExamTypeStep({
               <option value="">
                 {isSubjectLoading
                   ? t("ExamGeneration.common.loading")
-                  : t("ExamGeneration.steps.type.lessonPlaceholder")}
+                  : t("ExamGeneration.steps.type.themePlaceholder")}
               </option>
               {subjectTopics.map((topic) => (
-                <option key={topic.topicId} value={topic.topicId}>
+                <option
+                  key={topic.topicId}
+                  value={topic.topicId}
+                  disabled={!topic.isSelectable}
+                >
                   {lang === "fr" ? topic.nameFr : topic.nameEn}
                 </option>
               ))}
             </select>
           </label>
+
+          {showEmptySubjectsState ? (
+            <p className="rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 font-body text-sm text-amber-700 lg:col-span-2">
+              {t("ExamGeneration.validation.noSubjectsAvailable")}
+            </p>
+          ) : null}
 
           {showEmptyTopicsState ? (
             <p className="rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-3 font-body text-sm text-amber-700 lg:col-span-2">

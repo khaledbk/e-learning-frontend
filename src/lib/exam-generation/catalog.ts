@@ -4,36 +4,9 @@ import type {
   TopicSelectionInput,
 } from "@/lib/exam-generation/graphql";
 
-export const EXAM_SUBJECTS = [
-  "Français",
-  "Mathématiques",
-  "Science et technologie",
-  "Géographie, Histoire et Citoyenneté",
-  "Anglais",
-] as const;
-
-export const TEST_SUBJECTS = [
-  "Français",
-  "Mathématiques",
-  "Science et technologie",
-  "Géographie, Histoire et Citoyenneté",
-  "Anglais",
-  "Arts",
-  "Éducation physique et à la santé",
-] as const;
-
 export const EXAM_QUARTERS = ["Q1", "Q2", "Q3", "Q4"] as const;
 
 export type ExamQuarter = (typeof EXAM_QUARTERS)[number];
-
-export function normalizeSubjectToKey(subject: string): string {
-  return subject
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
 
 export function deduplicateTopics(
   topics: readonly TopicRecord[],
