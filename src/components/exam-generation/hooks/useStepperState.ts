@@ -80,6 +80,21 @@ interface UseStepperStateOptions {
 
 const STEP_COUNT = 5;
 
+function normalizeDurationForExamType(
+  examType: ExamType | undefined,
+  duration: Duration | undefined,
+): Duration | undefined {
+  if (!duration) {
+    return duration;
+  }
+
+  if (examType === ExamType.TEST && duration !== Duration.SHORT) {
+    return Duration.SHORT;
+  }
+
+  return duration;
+}
+
 function getClearedDraftFields() {
   return {
     draftExam: undefined,
@@ -88,7 +103,10 @@ function getClearedDraftFields() {
     submittedFingerprint: undefined,
   } satisfies Pick<
     StepperState,
-    "draftExam" | "hasDownloaded" | "selectedTopicsForDraft" | "submittedFingerprint"
+    | "draftExam"
+    | "hasDownloaded"
+    | "selectedTopicsForDraft"
+    | "submittedFingerprint"
   >;
 }
 
@@ -565,7 +583,9 @@ export function useStepperState({
       startTransition(() => {
         setState((current) => ({
           ...clearDraftInState(current),
-          inlineError: t("ExamGeneration.validation.selectionBecameUnavailable"),
+          inlineError: t(
+            "ExamGeneration.validation.selectionBecameUnavailable",
+          ),
           selectedSubject: undefined,
           selectedTopicId: undefined,
           subjectTopics: [],
@@ -588,7 +608,9 @@ export function useStepperState({
       startTransition(() => {
         setState((current) => ({
           ...clearDraftInState(current),
-          inlineError: t("ExamGeneration.validation.selectionBecameUnavailable"),
+          inlineError: t(
+            "ExamGeneration.validation.selectionBecameUnavailable",
+          ),
           selectedTopicId: undefined,
         }));
       });
@@ -616,7 +638,9 @@ export function useStepperState({
       startTransition(() => {
         setState((current) => ({
           ...clearDraftInState(current),
-          inlineError: t("ExamGeneration.validation.selectionBecameUnavailable"),
+          inlineError: t(
+            "ExamGeneration.validation.selectionBecameUnavailable",
+          ),
           selectedQuarter: undefined,
         }));
       });
@@ -968,8 +992,8 @@ export function useStepperState({
     (state.examType === ExamType.TEST
       ? Boolean(
           state.selectedSubject &&
-            state.selectedTopicId &&
-            selectedTopicRecord?.isSelectable,
+          state.selectedTopicId &&
+          selectedTopicRecord?.isSelectable,
         )
       : Boolean(state.selectedQuarter && selectedQuarterRecord?.isSelectable));
 
@@ -1091,9 +1115,15 @@ export function useStepperState({
         });
       },
       selectExamType: (examType: ExamType) => {
+        const nextDuration = normalizeDurationForExamType(
+          examType,
+          state.duration,
+        );
+
         setState((current) => ({
           ...clearDraftInState(current),
           currentStep: Math.max(current.currentStep, 1),
+          duration: nextDuration,
           examType,
           examQuarterAvailability:
             examType === ExamType.EXAM ? current.examQuarterAvailability : [],
@@ -1114,7 +1144,7 @@ export function useStepperState({
               studentId: selectedStudent.studentId,
               grade: selectedStudent.grade,
               difficulty: state.difficulty,
-              duration: state.duration,
+              duration: nextDuration ?? state.duration,
               selectedQuarter: state.selectedQuarter,
             });
           }
@@ -1124,7 +1154,7 @@ export function useStepperState({
               studentId: selectedStudent.studentId,
               grade: selectedStudent.grade,
               difficulty: state.difficulty,
-              duration: state.duration,
+              duration: nextDuration ?? state.duration,
               selectedSubject: state.selectedSubject,
               selectedTopicId: state.selectedTopicId,
             });
@@ -1224,9 +1254,12 @@ export function useStepperState({
         }
       },
       setDuration: (duration: Duration) => {
+        const nextDuration =
+          normalizeDurationForExamType(state.examType, duration) ?? duration;
+
         setState((current) => ({
           ...clearDraftInState(current),
-          duration,
+          duration: nextDuration,
           inlineError: undefined,
         }));
 
@@ -1236,7 +1269,7 @@ export function useStepperState({
               studentId: selectedStudent.studentId,
               grade: selectedStudent.grade,
               difficulty: state.difficulty,
-              duration,
+              duration: nextDuration,
               selectedQuarter: state.selectedQuarter,
             });
           } else {
@@ -1244,7 +1277,7 @@ export function useStepperState({
               studentId: selectedStudent.studentId,
               grade: selectedStudent.grade,
               difficulty: state.difficulty,
-              duration,
+              duration: nextDuration,
               selectedSubject: state.selectedSubject,
               selectedTopicId: state.selectedTopicId,
             });

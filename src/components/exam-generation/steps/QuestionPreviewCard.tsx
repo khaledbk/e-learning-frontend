@@ -1,3 +1,4 @@
+import { QuestionType } from "@e-learning/types";
 import {
   getQuestionOptions,
   getQuestionText,
@@ -15,6 +16,10 @@ export function QuestionPreviewCard({
   question,
 }: QuestionPreviewCardProps) {
   const t = getTranslator(lang);
+  const localizedQuestionType = formatQuestionTypeLabel(
+    t,
+    question.question.type,
+  );
   const localizedText = getQuestionText(
     question.question.textFr,
     question.question.textEn,
@@ -35,7 +40,7 @@ export function QuestionPreviewCard({
           })}
         </span>
         <span className="font-body text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-          {question.question.type}
+          {localizedQuestionType}
         </span>
       </div>
 
@@ -67,4 +72,20 @@ export function QuestionPreviewCard({
       </ol>
     </article>
   );
+}
+
+function formatQuestionTypeLabel(
+  t: ReturnType<typeof getTranslator>,
+  questionType: string,
+): string {
+  switch (questionType) {
+    case QuestionType.MULTIPLE_CHOICE:
+      return t("ExamGeneration.questionTypes.MULTIPLE_CHOICE");
+    case QuestionType.SHORT_ANSWER:
+      return t("ExamGeneration.questionTypes.SHORT_ANSWER");
+    case QuestionType.FILL_BLANK:
+      return t("ExamGeneration.questionTypes.FILL_BLANK");
+    default:
+      return questionType;
+  }
 }

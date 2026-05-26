@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getTranslator, type AppLang } from "@/i18n";
 
 interface AuthenticatedHeaderProps {
@@ -17,6 +17,7 @@ export function AuthenticatedHeader({
 }: AuthenticatedHeaderProps) {
   const t = getTranslator(lang);
   const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
@@ -29,8 +30,23 @@ export function AuthenticatedHeader({
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
+  useEffect(() => {
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        menuRef.current &&
+        event.target instanceof Node &&
+        !menuRef.current.contains(event.target)
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, []);
+
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       <button
         type="button"
         aria-haspopup="menu"
@@ -52,6 +68,7 @@ export function AuthenticatedHeader({
           <Link
             href={`/${lang}/learning`}
             role="menuitem"
+            onClick={() => setIsOpen(false)}
             className="block rounded-xl px-3 py-2 font-body text-sm text-slate-700 transition hover:bg-slate-100"
           >
             {t("Navigation.learning")}
@@ -59,6 +76,7 @@ export function AuthenticatedHeader({
           <Link
             href={`/${lang}/account`}
             role="menuitem"
+            onClick={() => setIsOpen(false)}
             className="block rounded-xl px-3 py-2 font-body text-sm text-slate-700 transition hover:bg-slate-100"
           >
             {t("Navigation.account")}

@@ -19,7 +19,8 @@ const DIFFICULTY_HELP_KEYS = {
   [DifficultyLevel.HARD]: "ExamGeneration.difficultyHelp.HARD",
 } as const;
 
-const DURATION_OPTIONS = [Duration.SHORT, Duration.LONG] as const;
+const EXAM_DURATION_OPTIONS = [Duration.SHORT, Duration.LONG] as const;
+const TEST_DURATION_OPTIONS = [Duration.SHORT] as const;
 
 const DURATION_LABEL_KEYS = {
   [Duration.SHORT]: "ExamGeneration.duration.SHORT",
@@ -59,6 +60,8 @@ export function ConfigureStep({
   onSetDuration,
 }: ConfigureStepProps) {
   const t = getTranslator(lang);
+  const durationOptions =
+    examType === ExamType.TEST ? TEST_DURATION_OPTIONS : EXAM_DURATION_OPTIONS;
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-5">
@@ -114,8 +117,12 @@ export function ConfigureStep({
           <p className="font-body text-sm font-semibold text-slate-700">
             {t("ExamGeneration.steps.configure.durationLabel")}
           </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {DURATION_OPTIONS.map((option) => {
+          <div
+            className={`grid gap-2 ${
+              durationOptions.length > 1 ? "sm:grid-cols-2" : ""
+            }`}
+          >
+            {durationOptions.map((option) => {
               const isSelected = duration === option;
 
               return (

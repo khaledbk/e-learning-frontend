@@ -25,9 +25,9 @@ export function AssessmentWorkbench({ lang }: AssessmentWorkbenchProps) {
   }
 
   return (
-    <section className="mx-auto h-[calc(100vh-88px)] w-full max-w-[1480px] overflow-hidden px-4 py-4 sm:px-6 lg:px-8">
+    <section className="mx-auto h-[calc(100vh-88px)] w-full max-w-[1480px] overflow-hidden px-4 pb-4 pt-0 sm:px-6 lg:px-8">
       <div className="flex h-full min-h-0 flex-col">
-        <div className="relative z-10 mb-[-22px] flex justify-center pt-1">
+        <div className="flex h-[96px] shrink-0 items-center justify-center sm:h-[104px]">
           <div className="inline-flex rounded-full border border-stone-200/80 bg-white/95 p-1 shadow-card-lg backdrop-blur-sm">
             {[
               ["create", t("ExamGeneration.mobileTabs.create")],
@@ -54,7 +54,7 @@ export function AssessmentWorkbench({ lang }: AssessmentWorkbenchProps) {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 pt-6">
+        <div className="min-h-0 flex-1">
           {activeView === "create" ? (
             <Card
               variant="elevated"

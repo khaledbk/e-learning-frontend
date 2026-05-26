@@ -69,29 +69,28 @@ function buildSubjectCatalogMock(input?: {
     },
     result: {
       data: {
-        getSubjectCatalogByGradeAndRegion:
-          input?.subjects ?? [
-            {
-              subject: "Mathématiques",
-              nameEn: "Mathematics",
-              nameFr: "Mathématiques",
-              availableTopicCount: 1,
-              availableQuestionCount: 6,
-              isSelectable: true,
-              isExamEligible: true,
-              hasInferredCoverage: false,
-            },
-            {
-              subject: "Éducation physique et à la santé",
-              nameEn: "Health and Physical Education",
-              nameFr: "Éducation physique et à la santé",
-              availableTopicCount: 0,
-              availableQuestionCount: 0,
-              isSelectable: false,
-              isExamEligible: false,
-              hasInferredCoverage: false,
-            },
-          ],
+        getSubjectCatalogByGradeAndRegion: input?.subjects ?? [
+          {
+            subject: "Mathématiques",
+            nameEn: "Mathematics",
+            nameFr: "Mathématiques",
+            availableTopicCount: 1,
+            availableQuestionCount: 6,
+            isSelectable: true,
+            isExamEligible: true,
+            hasInferredCoverage: false,
+          },
+          {
+            subject: "Éducation physique et à la santé",
+            nameEn: "Health and Physical Education",
+            nameFr: "Éducation physique et à la santé",
+            availableTopicCount: 0,
+            availableQuestionCount: 0,
+            isSelectable: false,
+            isExamEligible: false,
+            hasInferredCoverage: false,
+          },
+        ],
       },
     },
   };
@@ -117,22 +116,21 @@ function buildTopicQueryMock(input?: {
     },
     result: {
       data: {
-        getTopicsByGradeAndSubject:
-          input?.topics ?? [
-            {
-              topicId: "topic-math-fractions",
-              nameEn: "Fractions",
-              nameFr: "Fractions",
-              gradeLevels: [4],
-              subject: "Mathématiques",
-              region: Region.QC,
-              parentTopicId: "topic-math-root",
-              availableQuestionCount: 6,
-              requiredQuestionCount: 6,
-              isSelectable: true,
-              hasInferredCoverage: false,
-            },
-          ],
+        getTopicsByGradeAndSubject: input?.topics ?? [
+          {
+            topicId: "topic-math-fractions",
+            nameEn: "Fractions",
+            nameFr: "Fractions",
+            gradeLevels: [4],
+            subject: "Mathématiques",
+            region: Region.QC,
+            parentTopicId: "topic-math-root",
+            availableQuestionCount: 6,
+            requiredQuestionCount: 6,
+            isSelectable: true,
+            hasInferredCoverage: false,
+          },
+        ],
       },
     },
   };
@@ -156,97 +154,96 @@ function buildQuarterAvailabilityMock(input?: {
     },
     result: {
       data: {
-        getExamQuarterAvailabilityByGradeAndRegion:
-          input?.quarters ?? [
-            {
-              quarterKey: "Q1",
-              isSelectable: true,
-              qualifyingTopicCount: 3,
-              requiredTopicCount: 3,
-              selectedTopics: [
-                {
-                  topicId: "quarter-q1-topic-1",
-                  nameEn: "Numbers",
-                  nameFr: "Nombres",
-                  gradeLevels: [4],
-                  subject: "Mathématiques",
-                  region: Region.QC,
-                  parentTopicId: "topic-math-root",
-                  availableQuestionCount: 4,
-                  requiredQuestionCount: 0,
-                  isSelectable: true,
-                  hasInferredCoverage: false,
-                },
-                {
-                  topicId: "quarter-q1-topic-2",
-                  nameEn: "Measurement",
-                  nameFr: "Mesure",
-                  gradeLevels: [4],
-                  subject: "Mathématiques",
-                  region: Region.QC,
-                  parentTopicId: "topic-math-root",
-                  availableQuestionCount: 4,
-                  requiredQuestionCount: 0,
-                  isSelectable: true,
-                  hasInferredCoverage: false,
-                },
-                {
-                  topicId: "quarter-q1-topic-3",
-                  nameEn: "Geometry",
-                  nameFr: "Géométrie",
-                  gradeLevels: [4],
-                  subject: "Mathématiques",
-                  region: Region.QC,
-                  parentTopicId: "topic-math-root",
-                  availableQuestionCount: 4,
-                  requiredQuestionCount: 0,
-                  isSelectable: true,
-                  hasInferredCoverage: false,
-                },
-              ],
-              topicSelections: [
-                {
-                  topicId: "quarter-q1-topic-1",
-                  numQuestions: 2,
-                  difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
-                },
-                {
-                  topicId: "quarter-q1-topic-2",
-                  numQuestions: 2,
-                  difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
-                },
-                {
-                  topicId: "quarter-q1-topic-3",
-                  numQuestions: 2,
-                  difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
-                },
-              ],
-            },
-            {
-              quarterKey: "Q2",
-              isSelectable: false,
-              qualifyingTopicCount: 1,
-              requiredTopicCount: 3,
-              selectedTopics: [],
-              topicSelections: [],
-            },
-            {
-              quarterKey: "Q3",
-              isSelectable: false,
-              qualifyingTopicCount: 0,
-              requiredTopicCount: 3,
-              selectedTopics: [],
-              topicSelections: [],
-            },
-            {
-              quarterKey: "Q4",
-              isSelectable: false,
-              qualifyingTopicCount: 0,
-              requiredTopicCount: 3,
-              selectedTopics: [],
-              topicSelections: [],
-            },
-          ],
+        getExamQuarterAvailabilityByGradeAndRegion: input?.quarters ?? [
+          {
+            quarterKey: "Q1",
+            isSelectable: true,
+            qualifyingTopicCount: 3,
+            requiredTopicCount: 3,
+            selectedTopics: [
+              {
+                topicId: "quarter-q1-topic-1",
+                nameEn: "Numbers",
+                nameFr: "Nombres",
+                gradeLevels: [4],
+                subject: "Mathématiques",
+                region: Region.QC,
+                parentTopicId: "topic-math-root",
+                availableQuestionCount: 4,
+                requiredQuestionCount: 0,
+                isSelectable: true,
+                hasInferredCoverage: false,
+              },
+              {
+                topicId: "quarter-q1-topic-2",
+                nameEn: "Measurement",
+                nameFr: "Mesure",
+                gradeLevels: [4],
+                subject: "Mathématiques",
+                region: Region.QC,
+                parentTopicId: "topic-math-root",
+                availableQuestionCount: 4,
+                requiredQuestionCount: 0,
+                isSelectable: true,
+                hasInferredCoverage: false,
+              },
+              {
+                topicId: "quarter-q1-topic-3",
+                nameEn: "Geometry",
+                nameFr: "Géométrie",
+                gradeLevels: [4],
+                subject: "Mathématiques",
+                region: Region.QC,
+                parentTopicId: "topic-math-root",
+                availableQuestionCount: 4,
+                requiredQuestionCount: 0,
+                isSelectable: true,
+                hasInferredCoverage: false,
+              },
+            ],
+            topicSelections: [
+              {
+                topicId: "quarter-q1-topic-1",
+                numQuestions: 2,
+                difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+              },
+              {
+                topicId: "quarter-q1-topic-2",
+                numQuestions: 2,
+                difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+              },
+              {
+                topicId: "quarter-q1-topic-3",
+                numQuestions: 2,
+                difficulty: input?.difficulty ?? DifficultyLevel.MEDIUM,
+              },
+            ],
+          },
+          {
+            quarterKey: "Q2",
+            isSelectable: false,
+            qualifyingTopicCount: 1,
+            requiredTopicCount: 3,
+            selectedTopics: [],
+            topicSelections: [],
+          },
+          {
+            quarterKey: "Q3",
+            isSelectable: false,
+            qualifyingTopicCount: 0,
+            requiredTopicCount: 3,
+            selectedTopics: [],
+            topicSelections: [],
+          },
+          {
+            quarterKey: "Q4",
+            isSelectable: false,
+            qualifyingTopicCount: 0,
+            requiredTopicCount: 3,
+            selectedTopics: [],
+            topicSelections: [],
+          },
+        ],
       },
     },
   };
@@ -464,7 +461,9 @@ describe("AssessmentStepper", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/aucune matière ne répond encore à cette configuration/i),
+        screen.getByText(
+          /aucune matière ne répond encore à cette configuration/i,
+        ),
       ).toBeInTheDocument();
     });
   });
@@ -488,58 +487,73 @@ describe("AssessmentStepper", () => {
     expect(
       screen.getByText(/quelle fraction correspond à la figure/i),
     ).toBeInTheDocument();
+    expect(screen.getByText(/choix multiple/i)).toBeInTheDocument();
   });
 
-  it("changing duration invalidates an undersized topic and blocks generation", async () => {
+  it("locks tests to short duration and resets stale long exam duration before generation", async () => {
     renderStepper([
       buildSubjectCatalogMock(),
-      buildTopicQueryMock(),
-      buildSubjectCatalogMock({
+      buildQuarterAvailabilityMock(),
+      buildQuarterAvailabilityMock({
         duration: Duration.LONG,
-        subjects: [
-          {
-            subject: "Mathématiques",
-            nameEn: "Mathematics",
-            nameFr: "Mathématiques",
-            availableTopicCount: 0,
-            availableQuestionCount: 6,
-            isSelectable: false,
-            isExamEligible: true,
-            hasInferredCoverage: false,
-          },
-        ],
       }),
+      buildTopicQueryMock(),
+      buildGenerateMock(),
     ]);
 
-    await reachConfigureStep();
+    await openTypeStep();
+    fireEvent.click(screen.getByRole("button", { name: /^examen$/i }));
 
-    expect(
-      screen.getByRole("button", { name: /générer le brouillon/i }),
-    ).toBeEnabled();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^t1$/i })).toBeEnabled();
+    });
 
+    fireEvent.click(screen.getByRole("button", { name: /^t1$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
     fireEvent.click(screen.getByRole("button", { name: /longue/i }));
+    fireEvent.click(screen.getByRole("button", { name: /retour/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^test$/i }));
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          /la sélection précédente n'est plus disponible pour cette difficulté ou cette durée/i,
-        ),
+        screen.getByRole("option", { name: /mathématiques/i }),
       ).toBeInTheDocument();
     });
 
-    expect(
-      screen.getByRole("button", { name: /générer le brouillon/i }),
-    ).toBeDisabled();
-
-    fireEvent.click(screen.getByRole("button", { name: /retour/i }));
+    fireEvent.change(screen.getByLabelText(/matière/i), {
+      target: { value: "Mathématiques" },
+    });
 
     await waitFor(() => {
       expect(
-        (screen.getByLabelText(/matière/i) as HTMLSelectElement).value,
-      ).toBe("");
+        screen.getByRole("option", { name: /fractions/i }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText(/thème/i), {
+      target: { value: "topic-math-fractions" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /suivant/i }));
+
+    await waitFor(() => {
       expect(
-        (screen.getByLabelText(/thème/i) as HTMLSelectElement).value,
-      ).toBe("");
+        screen.getByRole("button", { name: /générer le brouillon/i }),
+      ).toBeEnabled();
+      expect(
+        screen.queryByRole("button", { name: /longue/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /courte/i })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /générer le brouillon/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/relisez le brouillon/i)).toBeInTheDocument();
     });
   });
 
@@ -603,17 +617,14 @@ describe("AssessmentStepper", () => {
       expect(
         (screen.getByLabelText(/matière/i) as HTMLSelectElement).value,
       ).toBe("Mathématiques");
-      expect(
-        (screen.getByLabelText(/thème/i) as HTMLSelectElement).value,
-      ).toBe("");
+      expect((screen.getByLabelText(/thème/i) as HTMLSelectElement).value).toBe(
+        "",
+      );
     });
   });
 
   it("disables non-qualifying exam quarters from the backend availability query", async () => {
-    renderStepper([
-      buildSubjectCatalogMock(),
-      buildQuarterAvailabilityMock(),
-    ]);
+    renderStepper([buildSubjectCatalogMock(), buildQuarterAvailabilityMock()]);
 
     await openTypeStep();
     fireEvent.click(screen.getByRole("button", { name: /^examen$/i }));

@@ -126,6 +126,11 @@
       "MEDIUM": "Balanced eight-question set",
       "LONG": "Full ten-question set"
     },
+    "questionTypes": {
+      "MULTIPLE_CHOICE": "Multiple choice",
+      "SHORT_ANSWER": "Short answer",
+      "FILL_BLANK": "Fill in the blank"
+    },
     "subjects": {
       "francais": "French",
       "mathematiques": "Mathematics",

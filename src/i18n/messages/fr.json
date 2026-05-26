@@ -126,6 +126,11 @@
       "MEDIUM": "Série équilibrée de huit questions",
       "LONG": "Série complète de dix questions"
     },
+    "questionTypes": {
+      "MULTIPLE_CHOICE": "Choix multiple",
+      "SHORT_ANSWER": "Réponse courte",
+      "FILL_BLANK": "Texte à trous"
+    },
     "subjects": {
       "francais": "Français",
       "mathematiques": "Mathématiques",

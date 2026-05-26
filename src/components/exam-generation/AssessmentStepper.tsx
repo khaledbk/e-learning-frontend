@@ -85,21 +85,21 @@ export function AssessmentStepper({
   const currentStepDetail = stepDetails[currentStep] ?? stepDetails[0];
 
   return (
-    <div className="grid h-full min-h-0 w-full flex-1 gap-6 lg:grid-cols-[minmax(260px,1fr)_minmax(0,3fr)] lg:gap-8">
-      <aside className="flex min-h-0 flex-col gap-5 border-b border-stone-200/80 pb-5 lg:border-b-0 lg:border-r lg:border-stone-200/80 lg:pb-0 lg:pr-8">
-        <div className="space-y-2">
+    <div className="grid h-full min-h-0 w-full flex-1 gap-6 lg:grid-cols-[minmax(252px,0.92fr)_minmax(0,3fr)] lg:gap-6">
+      <aside className="flex min-h-0 flex-col gap-4 border-b border-stone-200/80 pb-5 lg:border-b-0 lg:border-r lg:border-stone-200/80 lg:gap-3 lg:pb-0 lg:pr-6">
+        <div className="space-y-2 lg:space-y-1.5">
           <p className="font-body text-[11px] font-semibold uppercase tracking-[0.24em] text-teal-700">
             {t("ExamGeneration.stepperEyebrow")}
           </p>
-          <h1 className="font-heading text-[clamp(1.9rem,2.8vw,3rem)] font-semibold leading-[0.96] tracking-[-0.045em] text-slate-900">
+          <h1 className="font-heading text-[clamp(1.8rem,2.3vw,2.7rem)] font-semibold leading-[0.97] tracking-[-0.045em] text-slate-900">
             {t("ExamGeneration.title")}
           </h1>
-          <p className="font-body text-sm leading-6 text-slate-600 sm:text-base">
+          <p className="font-body text-sm leading-5 text-slate-600 sm:text-base lg:text-[0.95rem]">
             {t("ExamGeneration.subtitle")}
           </p>
         </div>
 
-        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+        <ol className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
           {stepLabels.map((label, index) => {
             const isActive = currentStep === index;
             const isCompleted = index < currentStep;
@@ -107,7 +107,7 @@ export function AssessmentStepper({
             return (
               <li
                 key={label}
-                className={`flex items-center gap-3 rounded-[20px] border px-3 py-3 transition ${
+                className={`flex items-center gap-2.5 rounded-[18px] border px-3 py-2.5 transition lg:gap-2 lg:py-2 ${
                   isActive
                     ? "border-teal-200 bg-teal-50"
                     : isCompleted
@@ -116,7 +116,7 @@ export function AssessmentStepper({
                 }`}
               >
                 <span
-                  className={`grid h-8 w-8 place-items-center rounded-full font-body text-xs font-bold ${
+                  className={`grid h-7 w-7 place-items-center rounded-full font-body text-[0.95rem] font-bold leading-none ${
                     isActive
                       ? "bg-teal-700 text-white"
                       : isCompleted
@@ -127,7 +127,7 @@ export function AssessmentStepper({
                   {index + 1}
                 </span>
                 <span
-                  className={`font-body text-sm ${
+                  className={`font-body text-sm lg:text-[0.95rem] ${
                     isActive
                       ? "font-bold text-teal-700"
                       : isCompleted
@@ -142,14 +142,14 @@ export function AssessmentStepper({
           })}
         </ol>
 
-        <div className="grid gap-2 rounded-[28px] border border-stone-200 bg-stone-50/80 p-4 lg:mt-auto">
+        <div className="grid gap-1.5 rounded-[24px] border border-stone-200 bg-stone-50/80 p-4 lg:mt-auto lg:gap-1 lg:p-3.5">
           <p className="font-body text-[11px] font-semibold uppercase tracking-[0.24em] text-teal-700">
             {currentStepDetail.eyebrow}
           </p>
-          <h2 className="font-heading text-[1.9rem] font-semibold leading-[0.96] tracking-[-0.04em] text-slate-900">
+          <h2 className="font-heading text-[clamp(1.65rem,2vw,2.15rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-slate-900">
             {currentStepDetail.title}
           </h2>
-          <p className="font-body text-sm leading-6 text-slate-600">
+          <p className="font-body text-sm leading-5 text-slate-600 lg:text-[0.94rem]">
             {currentStepDetail.description}
           </p>
         </div>
