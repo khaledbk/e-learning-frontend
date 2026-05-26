@@ -16,7 +16,7 @@ export default function LoginForm({ lang, onSubmit }: LoginFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fieldClassName =
-    "h-11 rounded-[18px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100";
+    "h-10 rounded-[16px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100";
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,15 +40,15 @@ export default function LoginForm({ lang, onSubmit }: LoginFormProps) {
   }
 
   return (
-    <form className="grid gap-5" onSubmit={handleSubmit}>
-      <div className="space-y-2">
+    <form className="grid gap-4" onSubmit={handleSubmit}>
+      <div className="space-y-1.5">
         <p className="font-body text-[11px] font-semibold uppercase tracking-[0.24em] text-teal-700">
           {t("LoginForm.eyebrow")}
         </p>
-        <h2 className="font-heading text-[2.3rem] font-semibold leading-[1] tracking-[-0.04em] text-slate-900">
+        <h2 className="font-heading text-[2rem] font-semibold leading-[0.98] tracking-[-0.04em] text-slate-900 sm:text-[2.15rem]">
           {t("LoginForm.title")}
         </h2>
-        <p className="font-body text-base leading-7 text-slate-600">
+        <p className="font-body text-[0.98rem] leading-6 text-slate-600">
           {t("LoginForm.subtitle")}
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function LoginForm({ lang, onSubmit }: LoginFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-full bg-teal-700 px-6 py-3 font-body text-sm font-semibold text-white shadow-card-lg transition hover:-translate-y-px hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-full bg-teal-700 px-6 py-2.5 font-body text-sm font-semibold text-white shadow-card-lg transition hover:-translate-y-px hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? t("LoginForm.submitting") : t("LoginForm.submit")}
       </button>

@@ -7,6 +7,10 @@ describe("SignupForm", () => {
 
     render(<SignupForm lang="fr" onSubmit={onSubmit} />);
 
+    expect(
+      screen.getByRole("heading", { name: /ouvrir le compte familial/i }),
+    ).toBeInTheDocument();
+
     const gradeField = screen.getByLabelText(
       /niveau scolaire/i,
     ) as HTMLSelectElement;
@@ -42,7 +46,9 @@ describe("SignupForm", () => {
       target: { value: "4" },
     });
     fireEvent.click(screen.getByLabelText(/j'accepte les conditions/i));
-    fireEvent.click(screen.getByRole("button", { name: /créer le compte/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /créer le compte familial/i }),
+    );
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
@@ -79,7 +85,9 @@ describe("SignupForm", () => {
       target: { value: "0" },
     });
     fireEvent.click(screen.getByLabelText(/j'accepte les conditions/i));
-    fireEvent.click(screen.getByRole("button", { name: /créer le compte/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /créer le compte familial/i }),
+    );
 
     expect(onSubmit).not.toHaveBeenCalled();
     expect(

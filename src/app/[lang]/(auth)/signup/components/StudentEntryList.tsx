@@ -28,7 +28,7 @@ export default function StudentEntryList({
       {students.map((student, index) => (
         <div
           key={`student-${index + 1}`}
-          className="grid gap-2 rounded-[20px] border border-stone-200 bg-white p-2.5 sm:grid-cols-[1.35fr_0.75fr]"
+          className="grid gap-2 rounded-[18px] border border-stone-200 bg-white p-2.5 sm:grid-cols-[1.35fr_0.75fr]"
         >
           <label className="flex flex-col gap-1.5 font-body text-[13px] font-semibold text-slate-700">
             {t("SignupForm.studentName", { index: index + 1 })}
@@ -37,7 +37,7 @@ export default function StudentEntryList({
               aria-label={t("SignupForm.studentName", { index: index + 1 })}
               value={student.name}
               onChange={(event) => onChange(index, "name", event.target.value)}
-              className="h-[42px] rounded-[18px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100"
+              className="h-10 rounded-[16px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100"
             />
           </label>
 
@@ -49,7 +49,7 @@ export default function StudentEntryList({
               onChange={(event) =>
                 onChange(index, "grade", event.target.value)
               }
-              className="h-[42px] rounded-[18px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100"
+              className="h-10 rounded-[16px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100"
             >
               {gradeOptions.map((gradeOption) => (
                 <option key={gradeOption} value={gradeOption}>

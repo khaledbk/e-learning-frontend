@@ -43,7 +43,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
   const [errors, setErrors] = useState<SignupErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const inputClassName =
-    "h-[42px] rounded-[18px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100";
+    "h-10 rounded-[16px] border border-stone-200 bg-white px-4 text-[15px] font-medium text-slate-900 shadow-sm outline-none transition focus:border-teal-700 focus:ring-4 focus:ring-teal-100";
   const studentSummary = t("SignupForm.studentCountSummary", {
     count: students.length,
   });
@@ -165,15 +165,15 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
   }
 
   return (
-    <form className="grid gap-3" onSubmit={handleSubmit}>
+    <form className="grid gap-2.5" onSubmit={handleSubmit}>
       <div className="space-y-1.5">
         <p className="font-body text-[10px] font-semibold uppercase tracking-[0.24em] text-teal-700">
           {t("SignupForm.eyebrow")}
         </p>
-        <h2 className="font-heading text-[2.05rem] font-semibold leading-[0.96] tracking-[-0.04em] text-slate-900 lg:text-[2.15rem]">
+        <h2 className="font-heading text-[1.9rem] font-semibold leading-[0.98] tracking-[-0.04em] text-slate-900 lg:text-[2.05rem]">
           {t("SignupForm.title")}
         </h2>
-        <p className="font-body text-[0.98rem] leading-6 text-slate-600">
+        <p className="font-body text-[0.95rem] leading-6 text-slate-600">
           {t("SignupForm.subtitle")}
         </p>
       </div>
@@ -301,7 +301,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
       </div>
 
       <div className="grid gap-2 md:grid-cols-2 md:items-start">
-        <fieldset className="grid min-w-0 gap-2 rounded-[22px] border border-stone-200 bg-stone-50/80 p-3">
+        <fieldset className="grid min-w-0 gap-2 rounded-[20px] border border-stone-200 bg-stone-50/80 p-2.5">
           <legend className="font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
             {t("SignupForm.languagePreference")}
           </legend>
@@ -347,7 +347,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
         />
       </div>
 
-      <section className="grid gap-2 rounded-[22px] border border-stone-200 bg-stone-50/80 p-3">
+      <section className="grid gap-2 rounded-[20px] border border-stone-200 bg-stone-50/80 p-2.5">
         <div className="grid gap-1 sm:flex sm:items-start sm:justify-between sm:gap-6">
           <div className="space-y-0.5">
             <h3 className="font-heading text-base font-semibold tracking-tight text-slate-900">
@@ -398,7 +398,7 @@ export default function SignupForm({ lang, onSubmit }: SignupFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-teal-700 px-6 py-2.5 font-body text-sm font-semibold text-white shadow-card-lg transition hover:-translate-y-px hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[13rem]"
+          className="rounded-full bg-teal-700 px-5 py-2.5 font-body text-sm font-semibold text-white shadow-card-lg transition hover:-translate-y-px hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[12rem]"
         >
           {isSubmitting ? t("SignupForm.submitting") : t("SignupForm.submit")}
         </button>
@@ -417,7 +417,7 @@ function FormField({
   input: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <label className="font-body text-[13px] font-semibold text-slate-700">
         {label}
       </label>
