@@ -162,6 +162,22 @@ function sanitizeTopicSelections(
   }));
 }
 
+function stripTypenamesDeep<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripTypenamesDeep(item)) as T;
+  }
+
+  if (value && typeof value === "object") {
+    const sanitizedEntries = Object.entries(value)
+      .filter(([key]) => key !== "__typename")
+      .map(([key, nestedValue]) => [key, stripTypenamesDeep(nestedValue)]);
+
+    return Object.fromEntries(sanitizedEntries) as T;
+  }
+
+  return value;
+}
+
 export function useStepperState({
   lang,
   session,
@@ -791,12 +807,8 @@ export function useStepperState({
       );
 
       if (state.draftExam) {
-        const { data } = await client.mutate<
-          ReconfigureAndRegenerateMutationData,
-          ReconfigureAndRegenerateMutationVariables
-        >({
-          mutation: RECONFIGURE_AND_REGENERATE_MUTATION,
-          variables: {
+        const variables = stripTypenamesDeep<ReconfigureAndRegenerateMutationVariables>(
+          {
             input: {
               config: {
                 duration: state.duration,
@@ -807,6 +819,14 @@ export function useStepperState({
               idempotencyKey: nextIdempotencyKey,
             },
           },
+        );
+
+        const { data } = await client.mutate<
+          ReconfigureAndRegenerateMutationData,
+          ReconfigureAndRegenerateMutationVariables
+        >({
+          mutation: RECONFIGURE_AND_REGENERATE_MUTATION,
+          variables,
         });
 
         if (!data?.reconfigureAndRegenerate.exam) {
@@ -828,22 +848,24 @@ export function useStepperState({
         return;
       }
 
+      const variables = stripTypenamesDeep<GenerateExamDraftMutationVariables>({
+        input: {
+          config: {
+            duration: state.duration,
+            examType: state.examType,
+            topicSelections: blueprint.topicSelections,
+          },
+          idempotencyKey: nextIdempotencyKey,
+          studentId: selectedStudent.studentId,
+        },
+      });
+
       const { data } = await client.mutate<
         GenerateExamDraftMutationData,
         GenerateExamDraftMutationVariables
       >({
         mutation: GENERATE_EXAM_DRAFT_MUTATION,
-        variables: {
-          input: {
-            config: {
-              duration: state.duration,
-              examType: state.examType,
-              topicSelections: blueprint.topicSelections,
-            },
-            idempotencyKey: nextIdempotencyKey,
-            studentId: selectedStudent.studentId,
-          },
-        },
+        variables,
       });
 
       if (!data?.generateExamDraft.exam) {
